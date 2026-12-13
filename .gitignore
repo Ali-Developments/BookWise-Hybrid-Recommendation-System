@@ -1,0 +1,17 @@
+# Local Python and notebook files
+.venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+# Local configuration
+.env
+.env.*
+!.env.example
+# Unrelated temporary files
+debug.log
+# Dataset files and generated exports
+/data/raw/*
+/data/processed/*
+# Keep the small export manifest for reproducibility
+!/data/processed/export_manifest.json

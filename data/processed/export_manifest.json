@@ -1,0 +1,91 @@
+{
+  "exported_at_utc": "2026-12-13T20:33:58.966185+00:00",
+  "transformations": {
+    "Books": "Preserve metadata and ISBNs; add clean year (1450-2026) and review flags. Zero is unknown.",
+    "Users": "Preserve source ages and locations; add whole ages from 5 to 100.",
+    "Ratings": "Keep all interactions. Label implicit zero and explicit 1-10 feedback; flag exact matches."
+  },
+  "tables": {
+    "Books": {
+      "source_file": "Books.csv",
+      "raw_sha256": "8a406befc83452ab2dded8050dec47bccb6aa8110edb2512b62d8402f1a3d8dd",
+      "export_file": "books_clean.csv",
+      "export_sha256": "46d97f2ea6a287cdddc4b8698681efdf952c7cf25d89695fdcb77bdb4dafebe7",
+      "input_rows": 271360,
+      "output_rows": 271360,
+      "column_count": 11,
+      "columns": [
+        "ISBN",
+        "Book-Title",
+        "Book-Author",
+        "Year-Of-Publication",
+        "Publisher",
+        "Image-URL-S",
+        "Image-URL-M",
+        "Image-URL-L",
+        "Publication-Year-Clean",
+        "Publication-Year-Review-Required",
+        "Metadata-Alignment-Suspect"
+      ],
+      "dtypes": {
+        "ISBN": "string",
+        "Book-Title": "string",
+        "Book-Author": "string",
+        "Year-Of-Publication": "string",
+        "Publisher": "string",
+        "Image-URL-S": "string",
+        "Image-URL-M": "string",
+        "Image-URL-L": "string",
+        "Publication-Year-Clean": "Int64",
+        "Publication-Year-Review-Required": "bool",
+        "Metadata-Alignment-Suspect": "bool"
+      }
+    },
+    "Users": {
+      "source_file": "Users.csv",
+      "raw_sha256": "d82fe997ee9bfc455d0090b67d235694b82a9479d03e036665945ac9d30981bc",
+      "export_file": "users_clean.csv",
+      "export_sha256": "48cac6c1749a5d0a39bd1be8287228d5e9f5083f28392dcaa0ff26a55b330a4c",
+      "input_rows": 278858,
+      "output_rows": 278858,
+      "column_count": 4,
+      "columns": [
+        "User-ID",
+        "Location",
+        "Age",
+        "Age-Clean"
+      ],
+      "dtypes": {
+        "User-ID": "string",
+        "Location": "string",
+        "Age": "string",
+        "Age-Clean": "Int64"
+      }
+    },
+    "Ratings": {
+      "source_file": "Ratings.csv",
+      "raw_sha256": "fbb819408aa8d42e7675200b26d48d66660b6e712bbd82585e5b564053d29de9",
+      "export_file": "ratings_clean.csv",
+      "export_sha256": "23ec1eeddedbf7ac9dc97eaa1f5f36a425f1e2d7b5c325f18e612e1a5af192f9",
+      "input_rows": 1149780,
+      "output_rows": 1149780,
+      "column_count": 6,
+      "columns": [
+        "User-ID",
+        "ISBN",
+        "Book-Rating",
+        "Feedback-Type",
+        "User-Match-Status",
+        "Book-Match-Status"
+      ],
+      "dtypes": {
+        "User-ID": "string",
+        "ISBN": "string",
+        "Book-Rating": "Int64",
+        "Feedback-Type": "string",
+        "User-Match-Status": "bool",
+        "Book-Match-Status": "bool"
+      }
+    }
+  }
+}

@@ -5,3 +5,9 @@ matplotlib==3.10.8
 seaborn==0.13.2
 ipykernel==6.31.0
 jupyter-client==8.10.0
+
+# Phase 10 API and HTTP integration tests.
+fastapi==0.115.12
+pydantic==2.11.7
+uvicorn==0.34.3
+httpx==0.28.1

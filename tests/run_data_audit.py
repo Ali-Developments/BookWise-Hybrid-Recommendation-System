@@ -54,7 +54,7 @@ def execute_cell(client, source, label):
     request_id = client.execute(source, stop_on_error=True, allow_stdin=False)
     figures = 0
     while True:
-        message = client.get_iopub_msg(timeout=180)
+        message = client.get_iopub_msg(timeout=600)
         if message["parent_header"].get("msg_id") != request_id:
             continue
         message_type = message["msg_type"]
@@ -85,7 +85,8 @@ def run_notebook(path, cwd, expected_figures, assertions, *, export=False):
         folder = Path(temp)
         spec_dir = folder / "kernels" / "project"
         spec_dir.mkdir(parents=True)
-        spec = {"argv": [str(PYTHON), "-B", "-m", "ipykernel_launcher", "-f", "{connection_file}"],
+        spec = {"argv": [str(PYTHON), "-B", "-m", "ipykernel_launcher",
+                         "--HistoryManager.enabled=False", "-f", "{connection_file}"],
                 "display_name": "Project audit", "language": "python"}
         (spec_dir / "kernel.json").write_text(json.dumps(spec), encoding="utf-8")
         specs = KernelSpecManager(kernel_dirs=[str(spec_dir.parent)], ensure_native_kernel=False)
@@ -126,10 +127,21 @@ def main():
 
     parser = argparse.ArgumentParser(description=main.__doc__)
     parser.add_argument("--export", action="store_true")
+    parser.add_argument("--phase", action="append", type=int, choices=range(5, 10),
+                        help="Run a later notebook instead of the default Phase 01–04 audit.")
     args = parser.parse_args()
+    if args.export and args.phase:
+        parser.error("--export and --phase are separate operations.")
     assert Path(sys.executable).resolve() == PYTHON.resolve(), "Use the project .venv."
     initial_outputs = set(PROCESSED.iterdir())
     verify_raw_files()
+    if args.phase:
+        for phase in args.phase:
+            notebook, = (ROOT / "notebooks").glob(f"{phase:02d}_*.ipynb")
+            run_notebook(notebook, ROOT / "notebooks", 0, "")
+        verify_raw_files()
+        assert set(PROCESSED.iterdir()) == initial_outputs
+        return
     run_notebook(ROOT / "notebooks" / "01_data_understanding.ipynb", ROOT, 0, """
 assert books.shape == (271360, 8) and users.shape == (278858, 3)
 assert ratings.shape == (1149780, 3)

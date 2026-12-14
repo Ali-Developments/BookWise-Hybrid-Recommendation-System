@@ -15,3 +15,12 @@ debug.log
 /data/processed/*
 # Keep the small export manifest for reproducibility
 !/data/processed/export_manifest.json
+# Local application account database
+/data/*.db
+/data/*.db-*
+
+# Frontend dependencies and generated builds
+node_modules/
+dist/
+coverage/
+*.log

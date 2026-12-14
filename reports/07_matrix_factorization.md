@@ -88,12 +88,18 @@ Selection on validation NDCG@10 chose `alpha = 20.0` (best iteration 8, val NDCG
 
 Matrix factorization can only recombine what training interactions imply: readers and items without training rows are unreachable (the 0.710 explicit prediction coverage and the flagged popularity fallback state exactly where the boundary lies), and cold-start share is zero by construction. The explicit ranker's loss to popularity is a property of this data and protocol, measured and explained rather than tuned away. The implicit model's preference scale is arbitrary and shrunk: because the HKV objective gives every unobserved pair confidence 1, factor vectors of very sparse readers are strongly regularized toward zero - a minority of one-touch readers receive near-zero preference magnitudes (an honest consequence of the formulation, shared with Spark's implementation), so their scores are well-defined in order but tiny in magnitude. Both models inherit the dataset's core limits: no timestamps, so no popularity drift or temporal validation; an untimestamped 1-10 scale with heavy 0-encoding; and structural sparsity (mean 5.6 explicit ratings per reader) that caps how much latent structure 16 factors can recover. SGD and ALS results are seed-dependent to the usual degree; all reported numbers use seed 42.
 
-## Reproduce
+## Handover findings
+
+Commit `254f9a7` already contains the explicit SGD and implicit ALS implementations, the notebook, and the tests. The current explicit fit uses a fixed seed for factor initialization and row shuffling and a stable sort plus segment reduction for duplicate-index batch updates. The full-data twin-fit cell passed with exact factor and user-bias equality, without changing its assertions. The prior failing implementation and notebook generator are absent from the repository, so the historical failure's precise trigger and the generator text edits cannot be independently attributed. The committed notebook itself executed the twin-fit and saturation cells.
+
+The rerun reproduced explicit RMSE 1.5798 and MAE 1.2214 at 71.04% prediction coverage. The saturation probe reproduced the 120 readers with a clipped candidate, 9.286 mean distinct top-ten scores, a 0.000756 factor contribution standard deviation compared with 0.285646 item-bias standard deviation, and 0.999167 mean top-100 overlap after removing user factors. Clipping can affect individual ties. The measured item-bias dominance and poor overlap with relevant held-out books explain the broader ranking deficit. The handover therefore preserves the scoring contract and reports the ranking loss.
+
+## Execution commands
 
 ```powershell
 .venv/Scripts/python.exe -B -m unittest tests.test_matrix_factorization -v
 $env:PYTHONIOENCODING = 'utf-8'
-.venv/Scripts/python.exe -B tests/run_data_audit.py
+.venv/Scripts/python.exe -B tests/run_data_audit.py --phase 7
 ```
 
 The Phase 07 notebook executes in a fresh project kernel through the same runner as the data audit. [Phase 07 notebook](../notebooks/07_matrix_factorization.ipynb)

@@ -1,6 +1,9 @@
 """Check TF-IDF content features, cosine ranking, and deterministic output."""
 
 import unittest
+from concurrent.futures import ThreadPoolExecutor
+from threading import Event
+from unittest.mock import patch
 
 import pandas as pd
 
@@ -25,6 +28,74 @@ class ContentBasedTests(unittest.TestCase):
     @staticmethod
     def isbns(results):
         return [row["isbn"] for row in results]
+
+    def test_concurrent_seed_and_history_share_only_fitted_state(self):
+        def query_a():
+            return self.model.similar_books("0001", top_n=3, exclude_isbns=("0006",))
+
+        def query_b():
+            return self.model.recommend_for_history({"0004": 9}, top_n=3,
+                                                    exclude_isbns=("0002",))
+
+        expected_a, expected_b = query_a(), query_b()
+        self.assertTrue(expected_a and expected_b)
+        self.assertNotEqual(self.isbns(expected_a), self.isbns(expected_b))
+        score_row = self.model._score_row
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            for _ in range(3):
+                first_scored, release_first = Event(), Event()
+
+                def pause_after_score(*args):
+                    scores = score_row(*args)
+                    first_scored.set()
+                    if not release_first.wait(5):
+                        raise TimeoutError("The peer query did not complete.")
+                    return scores
+
+                with patch.object(self.model, "_score_row", side_effect=pause_after_score):
+                    first = pool.submit(query_a)
+                    try:
+                        self.assertTrue(first_scored.wait(5))
+                        second = pool.submit(query_b).result(timeout=5)
+                    finally:
+                        release_first.set()
+                    self.assertEqual(first.result(timeout=5), expected_a)
+                    self.assertEqual(second, expected_b)
+        self.assertTrue({"0001", "0006"}.isdisjoint(self.isbns(expected_a)))
+        self.assertTrue({"0004", "0002"}.isdisjoint(self.isbns(expected_b)))
+
+    def test_concurrent_history_profiles_do_not_share_query_vectors(self):
+        def query_a():
+            return self.model.recommend_for_history({"0001": 9}, top_n=2)
+
+        def query_b():
+            return self.model.recommend_for_history({"0004": 9}, top_n=2)
+
+        expected_a, expected_b = query_a(), query_b()
+        self.assertTrue(expected_a and expected_b)
+        self.assertNotEqual(self.isbns(expected_a), self.isbns(expected_b))
+        first_profile_ready, release_first = Event(), Event()
+        score_profile = self.model._score_profile
+
+        def pause_first_profile(*args):
+            if not first_profile_ready.is_set():
+                first_profile_ready.set()
+                if not release_first.wait(5):
+                    raise TimeoutError("The peer profile did not complete.")
+            return score_profile(*args)
+
+        with patch.object(self.model, "_score_profile", side_effect=pause_first_profile):
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                first = pool.submit(query_a)
+                try:
+                    self.assertTrue(first_profile_ready.wait(5))
+                    second = pool.submit(query_b).result(timeout=5)
+                finally:
+                    release_first.set()
+                self.assertEqual(first.result(timeout=5), expected_a)
+                self.assertEqual(second, expected_b)
+        self.assertNotIn("0001", self.isbns(expected_a))
+        self.assertNotIn("0004", self.isbns(expected_b))
 
     def test_known_similar_books_rank_by_shared_signals(self):
         results = self.model.similar_books("0001", top_n=10)

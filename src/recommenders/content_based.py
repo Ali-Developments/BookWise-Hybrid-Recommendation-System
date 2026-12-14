@@ -193,8 +193,6 @@ class ContentBasedRecommender:
             [bool(authors[position].strip()) for position in indexable_rows], dtype=bool
         )
         self._indexable_rows = np.asarray(indexable_rows, dtype=np.int64)
-        self._acc = np.zeros(self._indexed_count, dtype=np.float32)
-        self._profile = np.zeros(vocabulary_size, dtype=np.float32)
 
     # ------------------------------------------------------------------
     # Introspection
@@ -271,8 +269,7 @@ class ContentBasedRecommender:
     # ------------------------------------------------------------------
     def _score_row(self, index, excluded):
         """Cosine similarity of every indexed document to one document row."""
-        acc = self._acc
-        acc.fill(0.0)
+        acc = np.zeros(self._indexed_count, dtype=np.float32)
         for pointer in range(self._indptr[index], self._indptr[index + 1]):
             term = self._indices[pointer]
             weight = self._data[pointer]
@@ -284,8 +281,7 @@ class ContentBasedRecommender:
 
     def _score_profile(self, profile, excluded):
         """Cosine similarity of every indexed document to a profile vector."""
-        acc = self._acc
-        acc.fill(0.0)
+        acc = np.zeros(self._indexed_count, dtype=np.float32)
         for term in np.flatnonzero(profile):
             start, stop = self._token_ptr[term], self._token_ptr[term + 1]
             if stop > start:
@@ -406,8 +402,7 @@ class ContentBasedRecommender:
             entries = list(history.items())
         else:
             entries = [(value, 1.0) for value in history]
-        profile = self._profile
-        profile.fill(0.0)
+        profile = np.zeros(self.vocabulary_size, dtype=np.float32)
         history_positions = []
         liked_positions = []
         total_weight = 0.0

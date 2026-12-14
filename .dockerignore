@@ -1,0 +1,30 @@
+# Version control and editor state
+.git
+.gitignore
+.vscode
+
+# Local Python environment and caches (never copied into an image)
+.venv
+**/__pycache__
+**/*.py[cod]
+.pytest_cache
+.ipynb_checkpoints
+
+# Local account database: it belongs to the writable volume, not the image
+data/*.db
+data/*.db-*
+
+# Local secrets and per-machine configuration
+.env
+.env.*
+!.env.example
+
+# The frontend is built from its own context (frontend/)
+frontend/
+
+# Not required to serve the API: notebooks, reports, test suites, logs
+notebooks/
+reports/
+tests/
+debug.log
+*.log

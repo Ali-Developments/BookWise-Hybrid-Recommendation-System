@@ -33,7 +33,9 @@ from src.api.main import create_app
 
 
 def main():
-    assert Path(sys.prefix).resolve() == (ROOT / ".venv").resolve()
+    # Portable: run with the project's Python environment (any venv/interpreter is fine).
+    # Avoid hardcoded machine-specific paths; just ensure we're running from this repo.
+    assert (ROOT / "src" / "api" / "main.py").exists()
     app = create_app()
     with socket.socket() as listener:
         listener.bind(("127.0.0.1", 0))
@@ -119,14 +121,14 @@ def main():
                              {"isbn": "0002005018"}, token=token)
                 assert added.status_code == 200, added.text
                 rated = call("POST", "/users/me/ratings",
-                             {"isbn": "0060973129", "rating": 8}, token=token)
+                             {"isbn": "0060973129", "rating": 4}, token=token)
                 assert rated.status_code == 200, rated.text
-                assert rated.json()["rating"] == 8
+                assert rated.json()["rating"] == 4
                 profile = call("GET", "/auth/me", token=token).json()
                 assert [row["isbn"] for row in profile["history"]] != []
                 assert {row["isbn"] for row in profile["history"]} >= {
                     "0002005018", "0060973129"}
-                assert any(row["isbn"] == "0060973129" and row["rating"] == 8
+                assert any(row["isbn"] == "0060973129" and row["rating"] == 4
                            for row in profile["ratings"])
                 assert profile["state"] == "returning_user"
                 print("History entries:", [row["isbn"] for row in profile["history"]])

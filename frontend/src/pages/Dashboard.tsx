@@ -24,6 +24,10 @@ export default function Dashboard() {
           <h3>Get My Recommendations</h3>
           <p className="muted">Books picked for you, ready in one click.</p>
         </Link>
+        <Link className="dash-card" to="/catalog">
+          <h3>Browse Books</h3>
+          <p className="muted">Search the catalog and rate books (1-5 stars).</p>
+        </Link>
         <Link className="dash-card" to="/history">
           <h3>My Reading History</h3>
           <p className="muted">

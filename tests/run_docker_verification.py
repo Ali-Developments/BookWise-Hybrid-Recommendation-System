@@ -17,14 +17,34 @@ the process exits non-zero if any check fails.
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 import time
 
 import httpx
 
-WEB = "http://localhost:8080"
-BACKEND = "http://localhost:8010"
+WEB = os.environ.get("BOOKWISE_WEB_URL", "http://localhost:8080").rstrip("/")
+BACKEND = os.environ.get("BOOKWISE_API_URL", "http://localhost:8010").rstrip("/")
 API = "/api/v1"
+
+REQUIRED_ENDPOINTS = {
+    "/health": {"get"},
+    "/health/ready": {"get"},
+    f"{API}/auth/register": {"post"},
+    f"{API}/auth/login": {"post"},
+    f"{API}/auth/logout": {"post"},
+    f"{API}/auth/me": {"get"},
+    f"{API}/users/me/preferences": {"put"},
+    f"{API}/users/me/reader-link": {"post"},
+    f"{API}/users/me/history": {"post"},
+    f"{API}/users/me/ratings": {"post"},
+    f"{API}/users/me/recommendations": {"post"},
+    f"{API}/recommendations/hybrid": {"post"},
+    f"{API}/recommendations/knowledge-based": {"post"},
+    f"{API}/predictions/rating": {"post"},
+    f"{API}/catalog/books": {"get"},
+    f"{API}/system/info": {"get"},
+}
 
 # The previously validated rating prediction; Docker must not change it.
 EXPECTED_RATING = 6.536913670925195
@@ -90,7 +110,7 @@ def infrastructure(client: httpx.Client) -> None:
           and 'id="root"' in root.text, f"{root.status_code}")
 
     for route in ("/signup", "/login", "/dashboard", "/onboarding",
-                  "/recommend", "/history", "/profile"):
+                  "/catalog", "/recommend", "/history", "/profile"):
         response = client.get(route)
         check(f"SPA fallback for {route}",
               response.status_code == 200 and 'id="root"' in response.text,
@@ -100,8 +120,16 @@ def infrastructure(client: httpx.Client) -> None:
     check("backend Swagger UI on its own port", direct.status_code == 200
           and "Swagger UI" in direct.text, f"{direct.status_code}")
     schema = httpx.get(f"{BACKEND}/openapi.json", timeout=10).json()
-    check("OpenAPI documents all 15 routes", len(schema["paths"]) == 15,
-          f"{len(schema['paths'])} paths")
+    paths = schema.get("paths", {})
+    missing_endpoints = []
+    for path, methods in REQUIRED_ENDPOINTS.items():
+        documented = {m.lower() for m in paths.get(path, {}).keys()}
+        for method in methods:
+            if method not in documented:
+                missing_endpoints.append(f"{method.upper()} {path}")
+    check("OpenAPI documents all required endpoints and HTTP methods",
+          not missing_endpoints,
+          f"{len(paths)} paths documented" if not missing_endpoints else f"missing: {missing_endpoints}")
 
     info = client.get(f"{API}/system/info")
     check("system info reports the loaded models", info.status_code == 200
@@ -367,6 +395,14 @@ def recommendations(client: httpx.Client, email: str, password: str) -> None:
           known["scenario"] == "S1_existing_user", known["scenario"])
     check("existing-user hybrid returns fused candidates", len(known["items"]) > 0,
           f"{len(known['items'])} items")
+    known_sources = {
+        c["source"]
+        for item in known.get("items", [])
+        for c in item.get("contributing", [])
+    }
+    check("collaborative and matrix_factorization contribute for existing reader 8",
+          "collaborative" in known_sources and "matrix_factorization" in known_sources,
+          str(sorted(known_sources)))
 
     # exclusion contract: known exclusions apply, unknown ISBNs are rejected
     if known["items"]:
@@ -396,6 +432,78 @@ def recommendations(client: httpx.Client, email: str, password: str) -> None:
             detail = item["isbn"]
             break
     check("recommended ISBNs exist in the served catalog", catalog_ok, detail)
+
+
+# ---------------------------------------------------------- catalog & 1-5 ratings
+def catalog_and_ratings(client: httpx.Client, email: str, password: str) -> None:
+    print("\n--- C2. catalog browsing & 1-5 star ratings ---")
+    page1 = client.get(f"{API}/catalog/books", params={"page": 1, "page_size": 12})
+    check("catalog page 1 returns 200 with 12 books",
+          page1.status_code == 200 and len(page1.json().get("items", [])) == 12
+          and page1.json().get("total") == 271360,
+          f"status={page1.status_code} total={page1.json().get('total') if page1.status_code == 200 else None}")
+
+    page2 = client.get(f"{API}/catalog/books", params={"page": 2, "page_size": 12})
+    p1_isbns = {b["isbn"] for b in page1.json().get("items", [])} if page1.status_code == 200 else set()
+    p2_isbns = {b["isbn"] for b in page2.json().get("items", [])} if page2.status_code == 200 else set()
+    check("catalog page 2 paginates distinct items",
+          page2.status_code == 200 and page2.json().get("page") == 2
+          and len(p2_isbns) == 12 and p1_isbns.isdisjoint(p2_isbns),
+          f"page={page2.json().get('page') if page2.status_code == 200 else None}")
+
+    by_title = client.get(f"{API}/catalog/books", params={"q": "Clara Callan", "page": 1, "page_size": 12})
+    check("catalog search by title returns Clara Callan",
+          by_title.status_code == 200 and by_title.json().get("total", 0) >= 1
+          and any("clara callan" in (b.get("title") or "").lower() for b in by_title.json().get("items", [])),
+          f"hits={by_title.json().get('total') if by_title.status_code == 200 else None}")
+
+    by_author = client.get(f"{API}/catalog/books", params={"q": "Ann Beattie", "page": 1, "page_size": 12})
+    check("catalog search by author returns Ann Beattie",
+          by_author.status_code == 200 and by_author.json().get("total", 0) >= 1
+          and any("ann beattie" in (b.get("author") or "").lower() for b in by_author.json().get("items", [])),
+          f"hits={by_author.json().get('total') if by_author.status_code == 200 else None}")
+
+    by_isbn = client.get(f"{API}/catalog/books", params={"q": "0002005018", "page": 1, "page_size": 12})
+    check("catalog search by ISBN returns 0002005018",
+          by_isbn.status_code == 200
+          and any(b.get("isbn") == "0002005018" for b in by_isbn.json().get("items", [])),
+          f"hits={by_isbn.json().get('total') if by_isbn.status_code == 200 else None}")
+
+    # 1-5 star validation & history persistence on an isolated disposable account
+    rate_email = f"docker-rate-{int(time.time())}@example.com"
+    rate_token = register(client, rate_email, password, "Star Rater").json()["token"]
+    for bad_rating in (0, 6, 10):
+        rejected = client.post(
+            f"{API}/users/me/ratings",
+            json={"isbn": "0002005018", "rating": bad_rating},
+            headers=bearer(rate_token),
+        )
+        check(f"invalid rating {bad_rating} is rejected with 422",
+              rejected.status_code == 422, f"status={rejected.status_code}")
+
+    r_five = client.post(
+        f"{API}/users/me/ratings",
+        json={"isbn": "0002005018", "rating": 5},
+        headers=bearer(rate_token),
+    )
+    check("valid 5-star rating returns 200",
+          r_five.status_code == 200 and r_five.json().get("rating") == 5,
+          r_five.text[:120])
+
+    r_update = client.post(
+        f"{API}/users/me/ratings",
+        json={"isbn": "0002005018", "rating": 3},
+        headers=bearer(rate_token),
+    )
+    check("updating rating to 3 stars returns 200",
+          r_update.status_code == 200 and r_update.json().get("rating") == 3,
+          r_update.text[:120])
+
+    profile = client.get(f"{API}/auth/me", headers=bearer(rate_token)).json()
+    check("1-5 star rating persists in both ratings and reading history",
+          any(row["isbn"] == "0002005018" and row["rating"] == 3 for row in profile.get("ratings", []))
+          and any(row["isbn"] == "0002005018" and row["rating"] == 3 for row in profile.get("history", [])),
+          f"ratings={profile.get('ratings')} history_count={len(profile.get('history', []))}")
 
 
 # ------------------------------------------------------------------ rating model
@@ -431,15 +539,17 @@ def persistence_create(client: httpx.Client) -> None:
           history.text[:160])
 
     rating = client.post(f"{API}/users/me/ratings",
-                         json={"isbn": "0060973129", "rating": 8},
+                         json={"isbn": "0060973129", "rating": 4},
                          headers=bearer(token))
-    check("application rating saved", rating.status_code == 200, rating.text[:160])
+    check("application rating (4 stars) saved", rating.status_code == 200, rating.text[:160])
 
     profile = client.get(f"{API}/auth/me", headers=bearer(token)).json()
-    check("written records are visible immediately",
+    check("written records are visible immediately in ratings and history",
           profile["preferences"] is not None
           and any(row["isbn"] == "0002005018" for row in profile["history"])
-          and any(row["isbn"] == "0060973129" and row["rating"] == 8
+          and any(row["isbn"] == "0060973129" and row["rating"] == 4
+                  for row in profile["history"])
+          and any(row["isbn"] == "0060973129" and row["rating"] == 4
                   for row in profile["ratings"]),
           f"state={profile['state']} history={len(profile['history'])} "
           f"ratings={len(profile['ratings'])}")
@@ -460,10 +570,12 @@ def persistence_verify(client: httpx.Client) -> None:
           and profile["preferences"]["author"] == "Agatha Christie",
           str(profile["preferences"]))
     check("reading history survived the restart",
-          any(row["isbn"] == "0002005018" for row in profile["history"]),
-          str([row["isbn"] for row in profile["history"]]))
-    check("application rating survived the restart",
-          any(row["isbn"] == "0060973129" and row["rating"] == 8
+          any(row["isbn"] == "0002005018" for row in profile["history"])
+          and any(row["isbn"] == "0060973129" and row["rating"] == 4
+                  for row in profile["history"]),
+          str([(row["isbn"], row.get("rating")) for row in profile["history"]]))
+    check("application rating (4 stars) survived the restart",
+          any(row["isbn"] == "0060973129" and row["rating"] == 4
               for row in profile["ratings"]),
           str([(row["isbn"], row["rating"]) for row in profile["ratings"]]))
     check("user state is still derived from the persisted data",
@@ -493,6 +605,7 @@ def main() -> int:
             infrastructure(client)
             email, password = authentication(client)
             recommendations(client, email, password)
+            catalog_and_ratings(client, email, password)
             rating_prediction(client)
         elif args.phase == "create":
             persistence_create(client)

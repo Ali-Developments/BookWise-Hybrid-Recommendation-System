@@ -128,6 +128,7 @@ export function Shell({ children }: { children: ReactNode }) {
             <BackendStatus />
             {user && (
               <>
+                <Link className="link-button" to="/catalog">Browse books</Link>
                 <span className="header-user">{user.full_name}</span>
                 <button className="link-button" type="button" onClick={() => void signOut()}>
                   Sign out

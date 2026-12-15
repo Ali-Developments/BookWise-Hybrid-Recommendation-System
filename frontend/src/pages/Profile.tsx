@@ -125,7 +125,7 @@ export default function Profile() {
       )}
 
       <section className="results" aria-labelledby="ratings-heading">
-        <h2 id="ratings-heading">Ratings you’ve submitted</h2>
+        <h2 id="ratings-heading">Ratings you've submitted</h2>
         {ratings.length > 0 ? (
           <ul className="history-list">
             {ratings.map((entry) => (
@@ -135,7 +135,7 @@ export default function Profile() {
                   <p className="book-author">{entry.author ?? 'Author unavailable'}</p>
                 </div>
                 <div className="history-side">
-                  <span className="rating-badge">{entry.rating} / 10</span>
+                  <span className="rating-badge" aria-label={`Your rating ${entry.rating} out of 5 stars`}>{'\u2605'.repeat(entry.rating)}{'\u2606'.repeat(5-entry.rating)} {entry.rating}/5</span>
                   <small className="isbn">ISBN {entry.isbn}</small>
                 </div>
               </li>
@@ -143,15 +143,15 @@ export default function Profile() {
           </ul>
         ) : (
           <p className="muted" role="status">
-            You haven’t rated any books yet — add one from your reading history.
+            You haven't rated any books yet — add one from your reading history.
           </p>
         )}
       </section>
 
       {linked && profile?.dataset_reader_id && (
         <section className="status-card" aria-labelledby="predict-heading">
-          <h2 id="predict-heading">Preview a rating</h2>
-          <p className="muted">See how your linked reading history would score a book.</p>
+          <h2 id="predict-heading">Preview a model score</h2>
+          <p className="muted">See the internal 1-10 model estimate for a book (not a 1-5 star review).</p>
           <form onSubmit={predict} aria-busy={predictBusy}>
             <fieldset disabled={predictBusy} className="rating-fields">
               <label htmlFor="predict-isbn">
@@ -166,7 +166,7 @@ export default function Profile() {
             <ErrorNote message={predictError} />
             {prediction && !predictError && (
               <p role="status" className="prediction-result">
-                <strong>{prediction.rating.toFixed(2)} / 10</strong> Model prediction
+                <strong>{prediction.rating.toFixed(2)} / 10</strong> Internal model estimate (not a 1-5 star review)
               </p>
             )}
           </form>

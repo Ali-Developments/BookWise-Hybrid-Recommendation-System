@@ -1,4 +1,4 @@
-# BookWise — production-oriented Compose stack (project name: bookwise).
+# BookWise — production-oriented Compose stack (default project name: bookwise).
 # Resources: bookwise-backend, bookwise-frontend, bookwise-network, bookwise-data.
 #
 #   docker compose up -d --build      # build and start
@@ -15,9 +15,9 @@ services:
       context: .
       dockerfile: Dockerfile
     image: bookwise-backend:12
-    container_name: bookwise-backend
+    container_name: ${BOOKWISE_BACKEND_CONTAINER:-bookwise-backend}
     environment:
-      # Matches the validated local backend configuration.
+      # Matches the validated local backend configuration (single worker).
       OPENBLAS_NUM_THREADS: "1"
       # Account database on its own writable volume, deliberately separate
       # from /app/data (the immutable Book-Crossing datasets).
@@ -31,22 +31,24 @@ services:
     volumes:
       - bookwise-data:/var/lib/bookwise
     networks:
-      - bookwise-network
+      bookwise-network:
+        aliases:
+          - bookwise-backend
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "python", "/usr/local/bin/healthcheck.py"]
       interval: 15s
       timeout: 5s
       retries: 6
-      # Fitting the models takes about 90 seconds.
-      start_period: 150s
+      # Fitting the models takes ~140s locally; 240s tolerates slower cloud VMs.
+      start_period: 240s
 
   frontend:
     build:
       context: frontend
       dockerfile: Dockerfile
     image: bookwise-frontend:12
-    container_name: bookwise-frontend
+    container_name: ${BOOKWISE_FRONTEND_CONTAINER:-bookwise-frontend}
     ports:
       - "${BOOKWISE_WEB_PORT:-8080}:80"
     depends_on:
@@ -66,8 +68,8 @@ services:
 
 networks:
   bookwise-network:
-    name: bookwise-network
+    name: ${BOOKWISE_NETWORK:-bookwise-network}
 
 volumes:
   bookwise-data:
-    name: bookwise-data
+    name: ${BOOKWISE_DATA_VOLUME:-bookwise-data}

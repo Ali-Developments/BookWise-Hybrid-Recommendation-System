@@ -170,8 +170,9 @@ class BackendTests(unittest.TestCase):
         self.assertIn("Swagger UI", self.client.get("/docs").text)
         schema = self.client.get("/openapi.json").json()
         paths = schema["paths"]
-        # Six serving routes plus the nine account and activity routes.
-        self.assertEqual(len(paths), 15)
+        # Serving routes plus account/activity routes plus catalog browse.
+        self.assertEqual(len(paths), 16)
+        self.assertIn(self.api + "catalog/books", paths)
         for route in ("recommendations/hybrid", "recommendations/knowledge-based", "predictions/rating"):
             operation = paths[self.api + route]["post"]
             self.assertTrue(operation["requestBody"]["required"])
@@ -233,6 +234,17 @@ class BackendTests(unittest.TestCase):
         with env_patch.dict(environ, {"BOOK_CORS_ORIGINS": ""}):
             self.assertEqual(Settings.from_environment().cors_origins,
                              Settings.cors_origins)
+
+    def test_catalog_books_preserves_hyphenated_metadata_fields(self):
+        first_row = self.books.iloc[0]
+        res = self.client.get(self.api + "catalog/books", params={"q": first_row["ISBN"], "page": 1, "page_size": 5})
+        self.assertEqual(res.status_code, 200, res.text)
+        items = res.json()["items"]
+        self.assertTrue(items)
+        item = next(row for row in items if row["isbn"] == first_row["ISBN"])
+        self.assertEqual(item["title"], first_row["Book-Title"])
+        self.assertEqual(item["author"], first_row["Book-Author"])
+        self.assertEqual(item["publication_year"], int(first_row["Publication-Year-Clean"]))
 
 
 if __name__ == "__main__":

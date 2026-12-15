@@ -1,0 +1,11 @@
+﻿elapsed_s,container,cpu,mem_usage,mem_pct,ready_status
+0.54,bookwise-phase4-backend,105.77%,205.7MiB / 23.36GiB,0.86%,err
+3.25,bookwise-phase4-backend,105.68%,731.2MiB / 23.36GiB,3.06%,err
+6.4,bookwise-phase4-backend,105.13%,1018MiB / 23.36GiB,4.25%,err
+9.03,bookwise-phase4-backend,106.08%,931.9MiB / 23.36GiB,3.90%,err
+11.67,bookwise-phase4-backend,106.56%,931.9MiB / 23.36GiB,3.90%,err
+14.31,bookwise-phase4-backend,106.38%,1.038GiB / 23.36GiB,4.44%,err
+17.51,bookwise-phase4-backend,105.74%,1.369GiB / 23.36GiB,5.86%,err
+20.15,bookwise-phase4-backend,105.48%,1.527GiB / 23.36GiB,6.54%,err
+22.79,bookwise-phase4-backend,106.15%,1.481GiB / 23.36GiB,6.34%,err
+26.28,bookwise-phase4-backend,0.15%,1.469GiB / 23.36GiB,6.29%,200

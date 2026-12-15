@@ -8,6 +8,7 @@ import Onboarding from './pages/Onboarding'
 import Recommend from './pages/Recommend'
 import History from './pages/History'
 import Profile from './pages/Profile'
+import Catalog from './pages/Catalog'
 
 /** Public pages, guarded pages, and a canonical redirect for stray paths. */
 export default function App() {
@@ -22,6 +23,7 @@ export default function App() {
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/onboarding" element={<Onboarding />} />
         <Route path="/recommend" element={<Recommend />} />
+        <Route path="/catalog" element={<Catalog />} />
         <Route path="/history" element={<History />} />
         <Route path="/profile" element={<Profile />} />
       </Route>

@@ -13,7 +13,7 @@ from fastapi.responses import JSONResponse
 from .accounts import AccountService
 from .config import Settings
 from .schemas import (
-    AccountProfile, AppRatingRequest, AuthResult, Constraints, ErrorResponse, Health,
+    AccountProfile, AppRatingRequest, AuthResult, CatalogBook, CatalogPage, CatalogQuery, Constraints, ErrorResponse, Health,
     HistoryEntry, HistoryRequest, HybridQuery, HybridResults, KnowledgeQueryBody,
     KnowledgeResults, LoginRequest, PreferenceView, PreferencesAck, PreferencesRequest,
     RatingEntry, RatingQuery, RatingResult, ReaderLinkAck, ReaderLinkRequest, RegisterRequest,
@@ -112,8 +112,8 @@ def create_app(settings: Settings | None = None, *, loader=RecommendationService
     app.add_middleware(
         CORSMiddleware,
         allow_origins=cors_origins,
-        allow_methods=["GET", "POST", "OPTIONS"],
-        allow_headers=["Content-Type"],
+        allow_methods=["GET", "POST", "PUT", "OPTIONS"],
+        allow_headers=["Authorization", "Content-Type"],
     )
 
     @app.exception_handler(ServiceError)
@@ -221,9 +221,10 @@ def create_app(settings: Settings | None = None, *, loader=RecommendationService
               responses={401: ERRORS[401], 404: ERRORS[404], 422: ERRORS[422],
                          503: ERRORS[503]},
               summary="Submit an application rating",
-              description="Persist a 1–10 rating for a catalog book. The book also enters "
+              description="Persist a 1-5 star rating for a catalog book. The book also enters "
                           "the account's reading history. Application ratings are stored for "
-                          "the account only and are not inputs to the fitted models.")
+                          "the account only and are not direct training inputs to the fitted "
+                          "models; dataset-scale 1-10/implicit-0 semantics remain unchanged.")
     def add_rating(
         query: AppRatingRequest,
         user=Depends(current_user),
@@ -265,9 +266,25 @@ def create_app(settings: Settings | None = None, *, loader=RecommendationService
 
     @app.post(f"{API}/predictions/rating", response_model=RatingResult,
               tags=["Predictions"], responses=ERRORS,
-              description="Estimate a 1–10 explicit rating only when the fitted factorization can score the pair.")
+              description="Estimate an internal 1-10 explicit rating only when the fitted "
+                          "factorization can score the pair. This is a model diagnostic score, "
+                          "not a user-facing 1-5 star review.")
     def rating(query: RatingQuery, service: RecommendationService = Depends(ready_service)):
         return service.predict_rating(query)
+
+    @app.get(f"{API}/catalog/books", response_model=CatalogPage, tags=["Catalog"],
+             responses={422: ERRORS[422], 503: ERRORS[503]},
+             summary="Browse the processed book catalog",
+             description="Paginated catalog browsing over the processed Book-Crossing books. "
+                         "Supports title/author/ISBN search and returns metadata/covers for the UI.")
+    def catalog_books(
+        q: str | None = None,
+        page: int = 1,
+        page_size: int = 12,
+        service: RecommendationService = Depends(ready_service),
+    ):
+        query = CatalogQuery(q=q or "", page=page, page_size=page_size)
+        return service.browse_catalog(q=query.q, page=query.page, page_size=query.page_size)
 
     @app.get(f"{API}/system/info", response_model=SystemInfo, tags=["System"],
              responses={503: ERRORS[503]}, description="List the loaded models and observed dataset counts.")

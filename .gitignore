@@ -24,3 +24,30 @@ node_modules/
 dist/
 coverage/
 *.log
+
+# Local broken/backup environments
+.venv.*/
+*.broken-*/
+
+# Temporary extraction/scratch files
+tmp_*.txt
+tmp_*.md
+
+# Cloudflare tunnel runtime artifacts (ephemeral URL, PID, logs, binaries)
+reports/phase5/cloudflared.log
+reports/phase5/cloudflared.err.log
+reports/phase5/cloudflared.pid
+reports/phase5/public_url.txt
+cloudflared
+cloudflared.exe
+
+# Local raw dataset copies (large/original source files; use setup instructions)
+Book Recommendation Dataset/
+data/raw/*.csv
+data/raw/*.xlsx
+
+# Local Modal deployment scratch (obsolete for this publication)
+modal_app.py
+reports/phase5a/
+BOOKWISE_PHASE_5A_MODAL_REPORT.md
+

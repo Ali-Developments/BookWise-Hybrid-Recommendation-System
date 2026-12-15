@@ -259,7 +259,7 @@ class AccountTests(unittest.TestCase):
     def test_routed_results_exclude_the_accounts_own_activity(self):
         token = self.register(email="exclude@example.com")["token"]
         self.authed(token, "users/me/history", "post", {"isbn": "0002"})
-        self.authed(token, "users/me/ratings", "post", {"isbn": "0004", "rating": 9})
+        self.authed(token, "users/me/ratings", "post", {"isbn": "0004", "rating": 5})
         self.authed(token, "users/me/preferences", "put", {"author": "Ada Gray"})
         body = self.authed(token, "users/me/recommendations", "post", {"top_n": 10}).json()
         returned = {item["isbn"] for item in body["items"]}
@@ -319,18 +319,18 @@ class AccountTests(unittest.TestCase):
     # ---------------------------------------------------- 13. ratings
     def test_application_rating_persists_and_updates(self):
         token = self.register(email="rating@example.com")["token"]
-        saved = self.authed(token, "users/me/ratings", "post", {"isbn": "0005", "rating": 9})
+        saved = self.authed(token, "users/me/ratings", "post", {"isbn": "0005", "rating": 5})
         self.assertEqual(saved.status_code, 200, saved.text)
-        self.assertEqual(saved.json()["rating"], 9)
+        self.assertEqual(saved.json()["rating"], 5)
         self.assertEqual(saved.json()["title"], "Garden Cooking")
 
         # Re-rating updates instead of duplicating; history gains the book.
-        self.authed(token, "users/me/ratings", "post", {"isbn": "0005", "rating": 7})
+        self.authed(token, "users/me/ratings", "post", {"isbn": "0005", "rating": 4})
         profile = self.authed(token, "auth/me").json()
         self.assertEqual([row["rating"] for row in profile["ratings"] if row["isbn"] == "0005"],
-                         [7])
+                         [4])
         history_row = next(row for row in profile["history"] if row["isbn"] == "0005")
-        self.assertEqual(history_row["rating"], 7)
+        self.assertEqual(history_row["rating"], 4)
         self.assertEqual(history_row["source"], "app")
 
         for bad in ({"isbn": "0005", "rating": 11}, {"isbn": "0005", "rating": 0},

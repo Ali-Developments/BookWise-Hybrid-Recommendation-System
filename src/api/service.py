@@ -36,8 +36,22 @@ class RecommendationService:
 
     def __init__(self, books, users, ratings, *, enable_rating_model=True):
         self.isbns = frozenset(books["ISBN"])
-        # Retained read-only for account profiles (titles and authors only).
+        # Retained read-only for account profiles (titles/authors/cover) and catalog browsing.
         self.books = books
+        catalog = books[["ISBN", "Book-Title", "Book-Author"]].copy()
+        catalog["Publisher"] = books["Publisher"] if "Publisher" in books.columns else None
+        catalog["Publication-Year-Clean"] = (
+            books["Publication-Year-Clean"] if "Publication-Year-Clean" in books.columns else pd.NA
+        )
+        catalog["Image-URL-M"] = books["Image-URL-M"] if "Image-URL-M" in books.columns else None
+        catalog["title_search"] = catalog["Book-Title"].fillna("").str.casefold()
+        catalog["author_search"] = catalog["Book-Author"].fillna("").str.casefold()
+        catalog["isbn_search"] = catalog["ISBN"].fillna("").str.casefold()
+        self.catalog = catalog
+        self.cover_by_isbn = MappingProxyType(
+            {isbn: (cover if isinstance(cover, str) and cover.strip() else None)
+             for isbn, cover in catalog[["ISBN", "Image-URL-M"]].itertuples(index=False, name=None)}
+        )
         profiles = {}
         for raw_id, age, location in users[["User-ID", "Age-Clean", "Location"]].itertuples(index=False, name=None):
             user_id = int(raw_id)
@@ -141,6 +155,49 @@ class RecommendationService:
             raise ServiceError(404, "rating_unavailable", "The model cannot score this reader and book.")
         return {"user_id": query.user_id, "isbn": query.isbn, "rating": rating,
                 "model": "explicit_matrix_factorization"}
+
+    def _catalog_item(self, row) -> dict:
+        d = row._asdict() if hasattr(row, "_asdict") else dict(row)
+        year = d.get("Publication-Year-Clean")
+        year_value = int(year) if pd.notna(year) else None
+        cover = d.get("Image-URL-M")
+        title = d.get("Book-Title")
+        author = d.get("Book-Author")
+        publisher = d.get("Publisher")
+        return {
+            "isbn": d.get("ISBN"),
+            "title": title if pd.notna(title) else None,
+            "author": author if pd.notna(author) else None,
+            "publisher": publisher if pd.notna(publisher) else None,
+            "publication_year": year_value,
+            "cover_url": cover if isinstance(cover, str) and cover.strip() else None,
+        }
+
+    def browse_catalog(self, *, q: str | None = None, page: int = 1, page_size: int = 12):
+        frame = self.catalog
+        query = (q or "").strip()
+        if query:
+            needle = query.casefold()
+            mask = (
+                frame["title_search"].str.contains(needle, regex=False)
+                | frame["author_search"].str.contains(needle, regex=False)
+                | frame["isbn_search"].str.contains(needle, regex=False)
+            )
+            frame = frame.loc[mask]
+        total = int(len(frame))
+        total_pages = max(1, (total + page_size - 1) // page_size)
+        safe_page = min(max(page, 1), total_pages)
+        start = (safe_page - 1) * page_size
+        end = start + page_size
+        items = [self._catalog_item(row) for row in frame.iloc[start:end].to_dict(orient="records")]
+        return {
+            "items": items,
+            "page": safe_page,
+            "page_size": page_size,
+            "total": total,
+            "total_pages": total_pages,
+            "query": query or None,
+        }
 
     def info(self):
         models = ["knowledge_based", "content_tfidf", "explicit_item_cf", "demographic", "hybrid_rrf"]

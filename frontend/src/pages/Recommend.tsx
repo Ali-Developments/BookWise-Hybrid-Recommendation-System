@@ -5,7 +5,7 @@ import { BookList, ErrorNote, Shell } from '../components'
 import { useAuth } from '../auth'
 
 const METHOD_COPY: Record<RoutedResults['method'], string> = {
-  hybrid: 'Picked from books like the ones you’ve read',
+  hybrid: "Picked from books like the ones you've read",
   knowledge: 'Based on the preferences you saved',
   cold_start: 'Popular with readers right now',
 }
@@ -51,19 +51,19 @@ export default function Recommend() {
           {profile.state === 'existing_dataset_reader'
             ? 'Shaped by the reading history linked to your account.'
             : profile.state === 'returning_user'
-              ? 'Based on what you’ve told us so far — it improves with every book you add.'
+              ? "Based on what you've told us so far - it improves with every book you add."
               : 'One moment while we prepare your picks.'}
         </p>
       )}
 
       <div className="recommend-toolbar">
         <button className="button primary" type="button" disabled={busy} onClick={() => void load()}>
-          {busy ? 'Finding books…' : 'Get My Recommendations'}
+          {busy ? 'Finding books...' : 'Get My Recommendations'}
         </button>
       </div>
       <ErrorNote message={error} />
 
-      {busy && !books.length && <p className="muted" role="status">Looking through the catalog…</p>}
+      {busy && !books.length && <p className="muted" role="status">Looking through the catalog...</p>}
 
       {!busy && !error && result && (
         <section className="results" aria-labelledby="results-heading">
@@ -79,7 +79,7 @@ export default function Recommend() {
       )}
 
       {!busy && !error && !result && books.length === 0 && (
-        <p className="muted" role="status">Preparing your first recommendations…</p>
+        <p className="muted" role="status">Preparing your first recommendations...</p>
       )}
     </Shell>
   )

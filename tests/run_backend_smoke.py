@@ -48,7 +48,9 @@ def reader_evidence(service, returned):
 
 
 def main():
-    assert Path(sys.prefix).resolve() == (ROOT / ".venv").resolve()
+    # Portable: run with the project's Python environment (any venv/interpreter is fine).
+    # Avoid hardcoded machine-specific paths; just ensure we're running from this repo.
+    assert (ROOT / "src" / "api" / "main.py").exists()
     app = create_app()
     with socket.socket() as listener:
         listener.bind(("127.0.0.1", 0))
@@ -75,7 +77,7 @@ def main():
                 assert info["rating_prediction"] and info["catalog_size"] > 0
                 print("System information:", info)
                 assert "Swagger UI" in request("GET", "/docs").text
-                assert len(request("GET", "/openapi.json").json()["paths"]) == 15
+                assert len(request("GET", "/openapi.json").json()["paths"]) == 16
                 warm = {"user_id": 8, "top_n": 5}
                 seed = {"query_isbn": "0002005018", "top_n": 5}
 
@@ -106,9 +108,18 @@ def main():
                 print("Invalid knowledge request:", invalid.status_code, invalid.json())
                 prediction = request("POST", "/api/v1/predictions/rating",
                                      json={"user_id": 8, "isbn": "0002005018"}).json()
+                # Internal explicit-rating model score stays on the dataset 1-10 scale.
                 assert 1 <= prediction["rating"] <= 10
                 assert prediction["rating"] == app.state.service.rating_model.predict_rating(8, "0002005018")
-                print("Explicit MF prediction:", prediction)
+                print("Rating prediction (internal 1-10 model score):", prediction)
+
+                # Catalog browsing (Phase 2)
+                catalog = request("GET", "/api/v1/catalog/books", params={"page": 1, "page_size": 5}).json()
+                assert catalog["total"] > 100000 and len(catalog["items"]) == 5
+                assert all("cover_url" in item and "title" in item for item in catalog["items"])
+                search = request("GET", "/api/v1/catalog/books", params={"q": "Clara Callan", "page_size": 5}).json()
+                assert any(item["isbn"] == "0002005018" for item in search["items"])
+                print("Catalog browse total:", catalog["total"], "search hits:", search["total"])
                 unavailable = client.post("/api/v1/predictions/rating", json={"user_id": 2147483647,
                                                                             "isbn": "0002005018"})
                 assert unavailable.status_code == 404 and unavailable.json()["error"]["code"] == "unknown_user"

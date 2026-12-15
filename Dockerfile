@@ -34,10 +34,10 @@ ENV BOOK_CROSSING_ACCOUNT_DB=/var/lib/bookwise/bookwise.db
 
 EXPOSE 8000
 
-# Models take about 90 seconds to fit on startup: a long start period keeps a
-# valid boot from being recorded as a failure, and the probe only passes once
-# /health/ready returns 200 (never before the models are available).
-HEALTHCHECK --interval=15s --timeout=5s --start-period=150s --retries=6 \
+# Models take ~140s locally (and potentially longer on slower cloud VMs) to fit
+# on startup: a conservative start period keeps a valid boot from being recorded
+# as a failure, and the probe only passes once /health/ready returns 200.
+HEALTHCHECK --interval=15s --timeout=5s --start-period=240s --retries=6 \
   CMD ["python", "/usr/local/bin/healthcheck.py"]
 
 CMD ["uvicorn", "src.api.main:app", "--host", "0.0.0.0", "--port", "8000"]

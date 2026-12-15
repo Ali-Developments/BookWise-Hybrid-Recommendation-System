@@ -3,16 +3,19 @@
 .gitignore
 .vscode
 
-# Local Python environment and caches (never copied into an image)
+# Local Python environments and caches (never copied into an image)
 .venv
+.venv.broken-*
 **/__pycache__
 **/*.py[cod]
 .pytest_cache
 .ipynb_checkpoints
 
-# Local account database: it belongs to the writable volume, not the image
+# Local account/test databases: writable DB belongs on the volume, not the image
 data/*.db
 data/*.db-*
+*.db
+*.db-*
 
 # Local secrets and per-machine configuration
 .env
@@ -22,9 +25,17 @@ data/*.db-*
 # The frontend is built from its own context (frontend/)
 frontend/
 
-# Not required to serve the API: notebooks, reports, test suites, logs
+# Duplicate raw dataset copy at repo root (runtime uses data/processed/)
+Book Recommendation Dataset/
+
+# Not required to serve the API: notebooks, reports, docs, test suites, temp files, logs
 notebooks/
 reports/
 tests/
+BOOKWISE_*.md
+BOOKWISE_*.pdf
+PROJECT_PROGRESS.md
+README.md
+tmp_*
 debug.log
 *.log

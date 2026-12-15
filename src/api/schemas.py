@@ -32,7 +32,10 @@ ISBN = Annotated[str, Field(strict=True, min_length=1, max_length=128), AfterVal
 Text = Annotated[str, Field(strict=True, min_length=1, max_length=300), AfterValidator(nonblank)]
 UserID = Annotated[int, Field(strict=True, ge=1, le=2**63 - 1)]
 Year = Annotated[int, Field(strict=True, ge=1450, le=2026)]
+# Dataset/model explicit rating scale (Book-Crossing explicit ratings are 1-10).
 Rating = Annotated[float, Field(strict=True, ge=1, le=10, allow_inf_nan=False)]
+# User-facing application rating scale required by the assignment (1-5 stars).
+AppRating = Annotated[int, Field(strict=True, ge=1, le=5)]
 TopN = Annotated[int, Field(strict=True, ge=1, le=50)]
 ISBNList = Annotated[list[ISBN], Field(max_length=200)]
 
@@ -108,6 +111,7 @@ class Book(BaseModel):
     isbn: ISBN
     title: str | None
     author: str | None
+    cover_url: str | None = None
 
 
 class Contribution(BaseModel):
@@ -197,7 +201,7 @@ class HistoryRequest(Input):
 
 class AppRatingRequest(Input):
     isbn: ISBN
-    rating: Annotated[int, Field(strict=True, ge=1, le=10)]
+    rating: AppRating
 
 
 class RoutedQuery(Input):
@@ -230,7 +234,7 @@ class HistoryEntry(BaseModel):
     title: str | None
     author: str | None
     added_at: str | None
-    rating: int | None
+    rating: AppRating | None
     source: Literal["app", "bookcrossing"]
 
 
@@ -238,7 +242,7 @@ class RatingEntry(BaseModel):
     isbn: ISBN
     title: str | None
     author: str | None
-    rating: int
+    rating: AppRating
     created_at: str
 
 
@@ -268,3 +272,23 @@ class PreferencesAck(BaseModel):
 class ReaderLinkAck(BaseModel):
     dataset_reader_id: int
     state: Literal["new_user", "returning_user", "existing_dataset_reader"]
+
+
+class CatalogQuery(Input):
+    q: Annotated[str, Field(strict=True, max_length=120), AfterValidator(blankable_text)] | None = None
+    page: Annotated[int, Field(strict=True, ge=1, le=10000)] = 1
+    page_size: Annotated[int, Field(strict=True, ge=1, le=40)] = 12
+
+
+class CatalogBook(Book):
+    publisher: str | None = None
+    publication_year: int | None = None
+
+
+class CatalogPage(BaseModel):
+    items: list[CatalogBook]
+    page: int
+    page_size: int
+    total: int
+    total_pages: int
+    query: str | None = None

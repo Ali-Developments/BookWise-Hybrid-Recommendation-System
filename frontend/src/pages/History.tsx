@@ -10,18 +10,41 @@ function formatDate(value: string | null): string {
     : `Added ${date.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}`
 }
 
+function StarPicker({ value, onChange }: { value: number; onChange: (v: number) => void }) {
+  const labels = ['1 star', '2 stars', '3 stars', '4 stars', '5 stars']
+  return (
+    <div className="star-picker" role="radiogroup" aria-label="Your rating">
+      {[1, 2, 3, 4, 5].map((n) => (
+        <button
+          key={n}
+          type="button"
+          role="radio"
+          aria-checked={value === n}
+          aria-label={labels[n - 1]}
+          className={n <= value ? 'star on' : 'star'}
+          onClick={() => onChange(n)}
+        >
+          {'\u2605'}
+        </button>
+      ))}
+      <span className="muted small star-hint">{value > 0 ? `${value} / 5` : 'Select 1-5 stars'}</span>
+    </div>
+  )
+}
+
 export default function History() {
   const { profile, refreshProfile, setProfile } = useAuth()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [validation, setValidation] = useState('')
   const [notice, setNotice] = useState('')
+  const [stars, setStars] = useState(0)
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const form = new FormData(event.currentTarget)
+    const formEl = event.currentTarget
+    const form = new FormData(formEl)
     const isbn = String(form.get('isbn')).trim()
-    const ratingValue = String(form.get('rating'))
     setError('')
     setNotice('')
     if (!isbn) {
@@ -31,13 +54,15 @@ export default function History() {
     setValidation('')
     setBusy(true)
     try {
-      if (ratingValue) {
-        await api.addRating({ isbn, rating: Number(ratingValue) })
-        setNotice('Rating saved — it’s now in your reading history.')
+      if (stars > 0) {
+        await api.addRating({ isbn, rating: stars })
+        setNotice('Rating saved. You can find it in My Profile.')
       } else {
         await api.addHistory(isbn)
-        setNotice('Added to your reading history.')
+        setNotice('Book added to your reading history.')
       }
+      formEl.reset()
+      setStars(0)
       const fresh = await refreshProfile()
       if (fresh) setProfile(fresh)
     } catch (failure) {
@@ -47,64 +72,56 @@ export default function History() {
     }
   }
 
-  const entries = profile?.history ?? []
+  const history = profile?.history ?? []
 
   return (
     <Shell>
       <h1>My Reading History</h1>
-      <p className="lede">Everything you’ve read and rated in one place.</p>
+      <p className="muted">Books you have read and rated. This helps us recommend more for you.</p>
 
-      <form className="recommend-form history-form" onSubmit={submit} aria-busy={busy}>
+      <form className="history-form status-card" onSubmit={submit} aria-busy={busy}>
+        <h2>Add a book you have read</h2>
         <fieldset disabled={busy} className="rating-fields">
           <label htmlFor="history-isbn">
-            Book ISBN
-            <input id="history-isbn" name="isbn" placeholder="e.g. 0002005018"
-                   maxLength={128} required />
+            ISBN
+            <input id="history-isbn" name="isbn" placeholder="e.g. 0446310786" required />
           </label>
-          <label htmlFor="history-rating">
-            Your rating <small>optional</small>
-            <select id="history-rating" name="rating" defaultValue="">
-              <option value="">No rating yet</option>
-              {[10, 9, 8, 7, 6, 5, 4, 3, 2, 1].map((value) => (
-                <option key={value} value={value}>{value} / 10</option>
-              ))}
-            </select>
-          </label>
+          <div>
+            <span className="field-label">Your rating <small>(optional)</small></span>
+            <StarPicker value={stars} onChange={setStars} />
+          </div>
           <button className="button primary" type="submit">
-            {busy ? 'Saving…' : 'Add to my history'}
+            {busy ? 'Saving...' : stars > 0 ? 'Save rating' : 'Add book'}
           </button>
         </fieldset>
         <ErrorNote message={validation || error} />
         {notice && !error && <p className="notice" role="status">{notice}</p>}
       </form>
 
-      <section className="results" aria-labelledby="history-heading">
-        <h2 id="history-heading">
-          {entries.length} book{entries.length === 1 ? '' : 's'}
-        </h2>
-        {entries.length > 0 ? (
+      <section aria-labelledby="history-heading">
+        <h2 id="history-heading">Books you have read</h2>
+        {history.length === 0 ? (
+          <p className="muted">No books yet. Add one above when you have finished reading it.</p>
+        ) : (
           <ul className="history-list">
-            {entries.map((entry) => (
-              <li className="history-row" key={`${entry.source}-${entry.isbn}`}>
-                <div className="min-w-0">
-                  <h3>{entry.title ?? 'Title unavailable'}</h3>
-                  <p className="book-author">{entry.author ?? 'Author unavailable'}</p>
-                  <p className="book-reason">
-                    {formatDate(entry.added_at)}
-                    {entry.source === 'bookcrossing' && ' · from your linked reading history'}
-                  </p>
+            {history.map((entry) => (
+              <li key={`${entry.source}-${entry.isbn}`} className="history-item">
+                <div className="history-main">
+                  <p className="history-title">{entry.title || 'Book record'}</p>
+                  <p className="book-author">{entry.author || 'Unknown author'}</p>
+                  <p className="isbn">ISBN {entry.isbn}</p>
                 </div>
-                <div className="history-side">
-                  {entry.rating !== null && <span className="rating-badge">{entry.rating} / 10</span>}
-                  <small className="isbn">ISBN {entry.isbn}</small>
+                <div className="history-meta">
+                  {entry.rating != null && (
+                    <span className="rating-chip" aria-label={`Your rating: ${entry.rating} out of 5 stars`}>
+                      {'\u2605'.repeat(entry.rating)}{'\u2606'.repeat(5 - entry.rating)} <span className="muted">{entry.rating}/5</span>
+                    </span>
+                  )}
+                  <span className="muted small">{formatDate(entry.added_at)}</span>
                 </div>
               </li>
             ))}
           </ul>
-        ) : (
-          <p className="muted" role="status">
-            No books yet. Add your first book above — or rate one after you finish it.
-          </p>
         )}
       </section>
     </Shell>

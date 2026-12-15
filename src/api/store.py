@@ -23,6 +23,9 @@ PASSWORD_SCHEME = "pbkdf2_sha256"
 PASSWORD_ITERATIONS = 150_000
 SESSION_DAYS = 30
 
+APP_RATING_MIN = 1
+APP_RATING_MAX = 5
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -53,7 +56,7 @@ CREATE TABLE IF NOT EXISTS history (
 CREATE TABLE IF NOT EXISTS ratings (
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     isbn TEXT NOT NULL,
-    rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 10),
+    rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
     created_at TEXT NOT NULL,
     PRIMARY KEY (user_id, isbn)
 );
@@ -75,6 +78,20 @@ def _now() -> datetime:
 
 def _iso(moment: datetime) -> str:
     return moment.isoformat(timespec="seconds")
+
+
+def legacy_rating_to_stars(value: int) -> int:
+    """Map a legacy 1-10 app rating to the current 1-5 star scale.
+
+    The original Book-Crossing dataset keeps its own 1-10 explicit scale and
+    implicit 0; this conversion is only for user-entered app ratings that were
+    stored before the 1-5 star UI. Mapping is deterministic and preserves order:
+    1-2 -> 1, 3-4 -> 2, 5-6 -> 3, 7-8 -> 4, 9-10 -> 5.
+    """
+    rating = int(value)
+    if rating < 1 or rating > 10:
+        raise ValueError("Legacy rating must be between 1 and 10.")
+    return min(APP_RATING_MAX, max(APP_RATING_MIN, (rating + 1) // 2))
 
 
 def hash_password(password: str) -> str:
@@ -123,11 +140,43 @@ class UserStore:
         self._conn.row_factory = sqlite3.Row
         with self._lock, self._conn:
             self._conn.executescript(SCHEMA)
+            self._migrate_legacy_ratings()
             self._conn.execute("DELETE FROM sessions WHERE expires_at <= ?", (_iso(_now()),))
 
     def close(self):
         with self._lock:
             self._conn.close()
+
+    def _migrate_legacy_ratings(self):
+        """Convert legacy 1-10 app ratings to 1-5 stars before enforcing schema."""
+        row = self._conn.execute(
+            "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'ratings'"
+        ).fetchone()
+        if row is None:
+            return
+        sql = row["sql"] or ""
+        if "BETWEEN 1 AND 5" in sql:
+            return
+        if "BETWEEN 1 AND 10" not in sql:
+            return
+        rows = self._conn.execute("SELECT user_id, isbn, rating, created_at FROM ratings").fetchall()
+        self._conn.execute("DROP TABLE ratings")
+        self._conn.execute(
+            """
+            CREATE TABLE ratings (
+                user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                isbn TEXT NOT NULL,
+                rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
+                created_at TEXT NOT NULL,
+                PRIMARY KEY (user_id, isbn)
+            )
+            """
+        )
+        for item in rows:
+            self._conn.execute(
+                "INSERT INTO ratings (user_id, isbn, rating, created_at) VALUES (?, ?, ?, ?)",
+                (item["user_id"], item["isbn"], legacy_rating_to_stars(item["rating"]), item["created_at"]),
+            )
 
     # ------------------------------------------------------------- accounts
     def create_user(self, full_name: str, email: str, password: str):
@@ -231,14 +280,17 @@ class UserStore:
             ).fetchall()
 
     def save_rating(self, user_id: int, isbn: str, rating: int) -> str:
-        """Insert or replace one application rating; return its timestamp."""
+        """Insert or replace one application 1-5 star rating; return its timestamp."""
+        value = int(rating)
+        if value < APP_RATING_MIN or value > APP_RATING_MAX:
+            raise ValueError(f"Rating must be between {APP_RATING_MIN} and {APP_RATING_MAX} stars.")
         created_at = _iso(_now())
         with self._lock, self._conn:
             self._conn.execute(
                 "INSERT INTO ratings (user_id, isbn, rating, created_at) VALUES (?, ?, ?, ?)"
                 " ON CONFLICT(user_id, isbn) DO UPDATE SET rating = excluded.rating,"
                 " created_at = excluded.created_at",
-                (user_id, isbn, rating, created_at),
+                (user_id, isbn, value, created_at),
             )
         return created_at
 

@@ -97,6 +97,24 @@ export interface RatingEntry {
   created_at: string
 }
 
+export interface CatalogBook {
+  isbn: string
+  title: string | null
+  author: string | null
+  cover_url: string | null
+  publisher: string | null
+  publication_year: number | null
+}
+
+export interface CatalogPage {
+  items: CatalogBook[]
+  page: number
+  page_size: number
+  total: number
+  total_pages: number
+  query: string | null
+}
+
 export interface AccountProfile {
   user: AccountUser
   state: UserState
@@ -164,6 +182,9 @@ export const api = {
     return data.status === 'ready'
   },
   // Existing recommendation and prediction contracts (unchanged).
+  async catalog(params: { q?: string; page?: number; page_size?: number }) {
+    return (await client.get<CatalogPage>('/api/v1/catalog/books', { params })).data
+  },
   async hybrid(payload: HybridRequest) {
     return (await client.post<HybridResults>('/api/v1/recommendations/hybrid', payload)).data
   },

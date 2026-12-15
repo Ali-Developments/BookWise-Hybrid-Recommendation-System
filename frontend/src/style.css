@@ -156,3 +156,30 @@ h1 { color: var(--accent); }
   .history-row { flex-direction: column; gap: .6rem; }
   .history-side { justify-items: start; }
 }
+
+/* Phase 2: star rating + catalog */
+.star-picker { display: inline-flex; align-items: center; gap: .15rem; margin-top: .35rem; flex-wrap: wrap; }
+.star-picker .star { background: none; border: 0; padding: .1rem .15rem; font-size: 1.5rem; line-height: 1; cursor: pointer; color: #c8ccd4; min-height: 2rem; }
+.star-picker .star.on, .star-picker .star:hover, .star-picker .star:focus-visible { color: #c49a2c; }
+.star-picker.compact .star { font-size: 1.2rem; }
+.star-hint { margin-left: .4rem; }
+.field-label { display:block; font-size:.87rem; font-weight:600; }
+.field-label small { color: var(--muted); font-weight: 400; }
+.rating-chip { background: #f3efe6; color: var(--highlight); border-radius: .45rem; padding: .28rem .55rem; font-size: .85rem; font-weight: 650; white-space: nowrap; display:inline-flex; gap:.35rem; align-items:center; }
+.history-meta { display:grid; gap:.35rem; justify-items:end; }
+.small { font-size: .82rem; }
+
+.catalog-search-row { display:flex; gap:.75rem; align-items:end; margin-top:.5rem; flex-wrap:wrap; }
+.catalog-search-row input { flex:1 1 16rem; margin-top:0; }
+.catalog-grid { list-style:none; margin:1rem 0 0; padding:0; display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:1rem; }
+.catalog-card { display:flex; gap:1rem; border:1px solid var(--border); border-radius:.75rem; background:#fff; padding:1rem; min-width:0; }
+.catalog-cover { width:72px; height:108px; object-fit:cover; border-radius:.35rem; background:#eef2f7; flex-shrink:0; }
+.catalog-cover.placeholder { display:grid; place-items:center; color:#7a8696; font-size:.72rem; text-align:center; padding:.25rem; }
+.catalog-main { min-width:0; flex:1; }
+.catalog-main h3 { font-size:1rem; line-height:1.35; margin-bottom:.2rem; overflow-wrap:anywhere; }
+.catalog-rate { margin-top:.7rem; display:flex; gap:.6rem; align-items:center; flex-wrap:wrap; }
+.button.small { min-height:2rem; padding:.3rem .7rem; font-size:.8rem; margin-top:0; }
+.catalog-pager { display:flex; gap:1rem; align-items:center; justify-content:center; margin-top:1.2rem; flex-wrap:wrap; }
+
+@media (max-width: 900px) { .catalog-grid { grid-template-columns: 1fr; } .dashboard-grid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+@media (max-width: 720px) { .dashboard-grid { grid-template-columns: 1fr; } .catalog-search-row { flex-direction:column; align-items:stretch; } }

@@ -1,0 +1,739 @@
+{
+  "system_info": {
+    "catalog_size": 271360,
+    "registered_users": 278858,
+    "observed_interactions": 1149780,
+    "models": [
+      "knowledge_based",
+      "content_tfidf",
+      "explicit_item_cf",
+      "demographic",
+      "hybrid_rrf",
+      "explicit_matrix_factorization"
+    ],
+    "rating_prediction": true,
+    "hybrid_strategy": "rrf"
+  },
+  "predict_rating_8_0002005018": {
+    "user_id": 8,
+    "isbn": "0002005018",
+    "rating": 6.536913670925195,
+    "model": "explicit_matrix_factorization"
+  },
+  "hybrid_s3_anonymous": {
+    "items": [
+      {
+        "isbn": "0316666343",
+        "title": "The Lovely Bones: A Novel",
+        "author": "Alice Sebold",
+        "score": 0.00819672131147541,
+        "rank": 1,
+        "contributing": [
+          {
+            "source": "popularity",
+            "rank": 1,
+            "score": 707.0,
+            "explanation": "Training popularity: 707 interactions"
+          }
+        ],
+        "explanation": "Fused by rrf (score 0.008197) from popularity rank 1. Training popularity: 707 interactions",
+        "fallback_level": null
+      },
+      {
+        "isbn": "3875842014",
+        "title": "Akbar Behkalam: Bewegung und Ver\u00c3\u00a4nderung, Bilder und Zeichnungen, 1976-1986 : Staatliche Kunsthalle Berlin, 2. Januar-8. Februar 1987 : St\u00c3\u00a4dtische Galerie Schloss Oberhausen, 15. Februar-29. M\u00c3\u00a4rz 1987 : Museum Bochum, 23. Mai-19. Juli 1987 : Stadt Gale",
+        "author": "Akbar Behkalam",
+        "score": 0.00819672131147541,
+        "rank": 2,
+        "contributing": [
+          {
+            "source": "content",
+            "rank": 1,
+            "score": 0.0,
+            "explanation": "No recorded interactions; metadata present: title, author, publisher, year; ranked by metadata distinctiveness"
+          }
+        ],
+        "explanation": "Fused by rrf (score 0.008197) from content rank 1. No recorded interactions; metadata present: title, author, publisher, year; ranked by metadata distinctiveness",
+        "fallback_level": null
+      },
+      {
+        "isbn": "0684847353",
+        "title": "SHOW ME THE MAGIC : My Adventures in Life and Hollywood with Peter Sellers, Stanley Kubrick, Danny Kaye, Freddie Fields, Blake Edwards, Britt Ekland, Jo Van Fleet, Federico Fellini, Donald Sutherland, John Cassavetes, Mick Jagger, Paul Newman, Gena Rowlan",
+        "author": "Paul Mazursky",
+        "score": 0.008064516129032258,
+        "rank": 3,
+        "contributing": [
+          {
+            "source": "content",
+            "rank": 2,
+            "score": 0.0,
+            "explanation": "No recorded interactions; metadata present: title, author, publisher, year; ranked by metadata distinctiveness"
+          }
+        ],
+        "explanation": "Fused by rrf (score 0.008065) from content rank 2. No recorded interactions; metadata present: title, author, publisher, year; ranked by metadata distinctiveness",
+        "fallback_level": null
+      },
+      {
+        "isbn": "0971880107",
+        "title": "Wild Animus",
+        "author": "Rich Shapero",
+        "score": 0.008064516129032258,
+        "rank": 4,
+        "contributing": [
+          {
+            "source": "popularity",
+            "rank": 2,
+            "score": 581.0,
+            "explanation": "Training popularity: 581 interactions"
+          }
+        ],
+        "explanation": "Fused by rrf (score 0.008065) from popularity rank 2. Training popularity: 581 interactions",
+        "fallback_level": null
+      },
+      {
+        "isbn": "0375503757",
+        "title": "What She Saw in Roger Mancuso, Gunter Hopstock, Jason Barry Gold, Spitty Clark, Jack Geezo, Humphrey Fung, Claude Duvet, Bruce Bledstone, Kevin mcfeel: Ey, Arnold Allen, Pablo Miles, Anonymous 1-4, Nobody 5-8, Neil Schmertz, and Bo Pierce : A Novel",
+        "author": "Lucinda Rosenfeld",
+        "score": 0.007936507936507936,
+        "rank": 5,
+        "contributing": [
+          {
+            "source": "content",
+            "rank": 3,
+            "score": 0.0,
+            "explanation": "No recorded interactions; metadata present: title, author, publisher, year; ranked by metadata distinctiveness"
+          }
+        ],
+        "explanation": "Fused by rrf (score 0.007937) from content rank 3. No recorded interactions; metadata present: title, author, publisher, year; ranked by metadata distinctiveness",
+        "fallback_level": null
+      }
+    ],
+    "scenario": "S3_new_user_without_demographics",
+    "strategy": "rrf",
+    "reason": null
+  },
+  "hybrid_s2_demographics": {
+    "items": [
+      {
+        "isbn": "059035342X",
+        "title": "Harry Potter and the Sorcerer's Stone (Harry Potter (Paperback))",
+        "author": "J. K. Rowling",
+        "score": 0.010426849136526556,
+        "rank": 1,
+        "contributing": [
+          {
+            "source": "demographic",
+            "rank": 2,
+            "score": 8.022250474587635,
+            "explanation": null
+          },
+          {
+            "source": "popularity",
+            "rank": 6,
+            "score": 313.0,
+            "explanation": "Training popularity: 313 interactions"
+          }
+        ],
+        "explanation": "Fused by rrf (score 0.010427) from demographic rank 2, popularity rank 6. Training popularity: 313 interactions",
+        "fallback_level": null
+      },
+      {
+        "isbn": "0316666343",
+        "title": "The Lovely Bones: A Novel",
+        "author": "Alice Sebold",
+        "score": 0.010295398748713075,
+        "rank": 2,
+        "contributing": [
+          {
+            "source": "demographic",
+            "rank": 9,
+            "score": 7.8916878559407255,
+            "explanation": null
+          },
+          {
+            "source": "popularity",
+            "rank": 1,
+            "score": 707.0,
+            "explanation": "Training popularity: 707 interactions"
+          }
+        ],
+        "explanation": "Fused by rrf (score 0.010295) from demographic rank 9, popularity rank 1. Training popularity: 707 interactions",
+        "fallback_level": null
+      },
+      {
+        "isbn": "0156027321",
+        "title": "Life of Pi",
+        "author": "Yann Martel",
+        "score": 0.009510414573705713,
+        "rank": 3,
+        "contributing": [
+          {
+            "source": "demographic",
+            "rank": 3,
+            "score": 7.943615822696278,
+            "explanation": null
+          },
+          {
+            "source": "popularity",
+            "rank": 19,
+            "score": 226.0,
+            "explanation": "Training popularity: 226 interactions"
+          }
+        ],
+        "explanation": "Fused by rrf (score 0.009510) from demographic rank 3, popularity rank 19. Training popularity: 226 interactions",
+        "fallback_level": null
+      },
+      {
+        "isbn": "0312195516",
+        "title": "The Red Tent (Bestselling Backlist)",
+        "author": "Anita Diamant",
+        "score": 0.009323559670781892,
+        "rank": 4,
+        "contributing": [
+          {
+            "source": "demographic",
+            "rank": 21,
+            "score": 7.7897696688501235,
+            "explanation": null
+          },
+          {
+            "source": "popularity",
+            "rank": 4,
+            "score": 383.0,
+            "explanation": "Training popularity: 383 interactions"
+          }
+        ],
+        "explanation": "Fused by rrf (score 0.009324) from demographic rank 21, popularity rank 4. Training popularity: 383 interactions",
+        "fallback_level": null
+      },
+      {
+        "isbn": "0385504209",
+        "title": "The Da Vinci Code",
+        "author": "Dan Brown",
+        "score": 0.009078884078884079,
+        "rank": 5,
+        "contributing": [
+          {
+            "source": "demographic",
+            "rank": 28,
+            "score": 7.772250474587634,
+            "explanation": null
+          },
+          {
+            "source": "popularity",
+            "rank": 3,
+            "score": 487.0,
+            "explanation": "Training popularity: 487 interactions"
+          }
+        ],
+        "explanation": "Fused by rrf (score 0.009079) from demographic rank 28, popularity rank 3. Training popularity: 487 interactions",
+        "fallback_level": null
+      }
+    ],
+    "scenario": "S2_new_user_demographics",
+    "strategy": "rrf",
+    "reason": null
+  },
+  "hybrid_s7_seed_044990671X": {
+    "items": [
+      {
+        "isbn": "0805011102",
+        "title": "Bronze Mirror",
+        "author": "Jeanne Larsen",
+        "score": 0.01639344262295082,
+        "rank": 1,
+        "contributing": [
+          {
+            "source": "content",
+            "rank": 1,
+            "score": 0.0,
+            "explanation": "Similarity 0.8048 to 'Bronze Mirror'; shared signals: title, author, decade (terms: bronze, larsen, mirror, jeanne)"
+          }
+        ],
+        "explanation": "Fused by rrf (score 0.016393) from content rank 1. Similarity 0.8048 to 'Bronze Mirror'; shared signals: title, author, decade (terms: bronze, larsen, mirror, jeanne)",
+        "fallback_level": null
+      },
+      {
+        "isbn": "0345374266",
+        "title": "Shadows in Bronze",
+        "author": "Lindsey Davis",
+        "score": 0.016129032258064516,
+        "rank": 2,
+        "contributing": [
+          {
+            "source": "content",
+            "rank": 2,
+            "score": 0.0,
+            "explanation": "Similarity 0.4196 to 'Bronze Mirror'; shared signals: title, publisher, decade (terms: bronze, ballantine, books, 1990s)"
+          }
+        ],
+        "explanation": "Fused by rrf (score 0.016129) from content rank 2. Similarity 0.4196 to 'Bronze Mirror'; shared signals: title, publisher, decade (terms: bronze, ballantine, books, 1990s)",
+        "fallback_level": null
+      },
+      {
+        "isbn": "0805011110",
+        "title": "Manchu Palaces: A Novel",
+        "author": "Jeanne Larsen",
+        "score": 0.015873015873015872,
+        "rank": 3,
+        "contributing": [
+          {
+            "source": "content",
+            "rank": 3,
+            "score": 0.0,
+            "explanation": "Similarity 0.3443 to 'Bronze Mirror'; shared signals: author, decade (terms: larsen, jeanne, 1990s)"
+          }
+        ],
+        "explanation": "Fused by rrf (score 0.015873) from content rank 3. Similarity 0.3443 to 'Bronze Mirror'; shared signals: author, decade (terms: larsen, jeanne, 1990s)",
+        "fallback_level": null
+      },
+      {
+        "isbn": "0553562002",
+        "title": "Mirror, Mirror",
+        "author": "Pamela Simpson",
+        "score": 0.015625,
+        "rank": 4,
+        "contributing": [
+          {
+            "source": "content",
+            "rank": 4,
+            "score": 0.0,
+            "explanation": "Similarity 0.3439 to 'Bronze Mirror'; shared signals: title, publisher, decade (terms: mirror, books, 1990s)"
+          }
+        ],
+        "explanation": "Fused by rrf (score 0.015625) from content rank 4. Similarity 0.3439 to 'Bronze Mirror'; shared signals: title, publisher, decade (terms: mirror, books, 1990s)",
+        "fallback_level": null
+      },
+      {
+        "isbn": "0451188675",
+        "title": "Mirror, Mirror",
+        "author": "Donna Julian",
+        "score": 0.015384615384615385,
+        "rank": 5,
+        "contributing": [
+          {
+            "source": "content",
+            "rank": 5,
+            "score": 0.0,
+            "explanation": "Similarity 0.3294 to 'Bronze Mirror'; shared signals: title, publisher, decade (terms: mirror, books, 1990s)"
+          }
+        ],
+        "explanation": "Fused by rrf (score 0.015385) from content rank 5. Similarity 0.3294 to 'Bronze Mirror'; shared signals: title, publisher, decade (terms: mirror, books, 1990s)",
+        "fallback_level": null
+      }
+    ],
+    "scenario": "S7_new_book",
+    "strategy": "rrf",
+    "reason": null
+  },
+  "hybrid_s1_reader_8": {
+    "items": [
+      {
+        "isbn": "0020811853",
+        "title": "POSTCARDS",
+        "author": "E. Annie Proulx",
+        "score": 0.00546448087431694,
+        "rank": 1,
+        "contributing": [
+          {
+            "source": "collaborative",
+            "rank": 1,
+            "score": 6.142857142857142,
+            "explanation": "Predicted rating 6.14 from 1 similar training items (reader mean 5.57)"
+          }
+        ],
+        "explanation": "Fused by rrf (score 0.005464) from collaborative rank 1. Predicted rating 6.14 from 1 similar training items (reader mean 5.57)",
+        "fallback_level": null
+      },
+      {
+        "isbn": "0684815109",
+        "title": "Where You'll Find Me: And Other Stories",
+        "author": "Ann Beattie",
+        "score": 0.00546448087431694,
+        "rank": 2,
+        "contributing": [
+          {
+            "source": "content",
+            "rank": 1,
+            "score": 0.0,
+            "explanation": "Most similar to your liked 'Where You'll Find Me: And Other Stories' (cosine 0.9449); shared signals: title, author, publisher (terms: beattie, ll, find, where)"
+          }
+        ],
+        "explanation": "Fused by rrf (score 0.005464) from content rank 1. Most similar to your liked 'Where You'll Find Me: And Other Stories' (cosine 0.9449); shared signals: title, author, publisher (terms: beattie, ll, find, where)",
+        "fallback_level": null
+      },
+      {
+        "isbn": "0836213319",
+        "title": "Dilbert: A Book of Postcards",
+        "author": "Scott Adams",
+        "score": 0.00546448087431694,
+        "rank": 3,
+        "contributing": [
+          {
+            "source": "matrix_factorization",
+            "rank": 1,
+            "score": 8.215832021756507,
+            "explanation": "Matrix-factorization prediction 8.22 (global mean 7.63, rank-16 factors, profile of 7 training ratings)"
+          }
+        ],
+        "explanation": "Fused by rrf (score 0.005464) from matrix_factorization rank 1. Matrix-factorization prediction 8.22 (global mean 7.63, rank-16 factors, profile of 7 training ratings)",
+        "fallback_level": null
+      },
+      {
+        "isbn": "0743454529",
+        "title": "My Sister's Keeper : A Novel (Picoult, Jodi)",
+        "author": "Jodi Picoult",
+        "score": 0.005376344086021505,
+        "rank": 4,
+        "contributing": [
+          {
+            "source": "matrix_factorization",
+            "rank": 2,
+            "score": 8.211409594797193,
+            "explanation": "Matrix-factorization prediction 8.21 (global mean 7.63, rank-16 factors, profile of 7 training ratings)"
+          }
+        ],
+        "explanation": "Fused by rrf (score 0.005376) from matrix_factorization rank 2. Matrix-factorization prediction 8.21 (global mean 7.63, rank-16 factors, profile of 7 training ratings)",
+        "fallback_level": null
+      },
+      {
+        "isbn": "1551665107",
+        "title": "Jane Doe",
+        "author": "R.J. Kaiser",
+        "score": 0.005376344086021505,
+        "rank": 5,
+        "contributing": [
+          {
+            "source": "content",
+            "rank": 2,
+            "score": 0.0,
+            "explanation": "Most similar to your liked 'Jane Doe' (cosine 0.9919); shared signals: title, author, publisher, decade (terms: doe, kaiser, jane, mira)"
+          }
+        ],
+        "explanation": "Fused by rrf (score 0.005376) from content rank 2. Most similar to your liked 'Jane Doe' (cosine 0.9919); shared signals: title, author, publisher, decade (terms: doe, kaiser, jane, mira)",
+        "fallback_level": null
+      }
+    ],
+    "scenario": "S1_existing_user",
+    "strategy": "rrf",
+    "reason": null
+  },
+  "hybrid_s1_reader_8_excl": {
+    "items": [
+      {
+        "isbn": "0684815109",
+        "title": "Where You'll Find Me: And Other Stories",
+        "author": "Ann Beattie",
+        "score": 0.00819672131147541,
+        "rank": 1,
+        "contributing": [
+          {
+            "source": "content",
+            "rank": 1,
+            "score": 0.0,
+            "explanation": "Most similar to your liked 'Where You'll Find Me: And Other Stories' (cosine 0.9449); shared signals: title, author, publisher (terms: beattie, ll, find, where)"
+          }
+        ],
+        "explanation": "Fused by rrf (score 0.008197) from content rank 1. Most similar to your liked 'Where You'll Find Me: And Other Stories' (cosine 0.9449); shared signals: title, author, publisher (terms: beattie, ll, find, where)",
+        "fallback_level": null
+      },
+      {
+        "isbn": "0836213319",
+        "title": "Dilbert: A Book of Postcards",
+        "author": "Scott Adams",
+        "score": 0.00819672131147541,
+        "rank": 2,
+        "contributing": [
+          {
+            "source": "matrix_factorization",
+            "rank": 1,
+            "score": 8.215832021756507,
+            "explanation": "Matrix-factorization prediction 8.22 (global mean 7.63, rank-16 factors, profile of 7 training ratings)"
+          }
+        ],
+        "explanation": "Fused by rrf (score 0.008197) from matrix_factorization rank 1. Matrix-factorization prediction 8.22 (global mean 7.63, rank-16 factors, profile of 7 training ratings)",
+        "fallback_level": null
+      },
+      {
+        "isbn": "0743454529",
+        "title": "My Sister's Keeper : A Novel (Picoult, Jodi)",
+        "author": "Jodi Picoult",
+        "score": 0.008064516129032258,
+        "rank": 3,
+        "contributing": [
+          {
+            "source": "matrix_factorization",
+            "rank": 2,
+            "score": 8.211409594797193,
+            "explanation": "Matrix-factorization prediction 8.21 (global mean 7.63, rank-16 factors, profile of 7 training ratings)"
+          }
+        ],
+        "explanation": "Fused by rrf (score 0.008065) from matrix_factorization rank 2. Matrix-factorization prediction 8.21 (global mean 7.63, rank-16 factors, profile of 7 training ratings)",
+        "fallback_level": null
+      },
+      {
+        "isbn": "1551665107",
+        "title": "Jane Doe",
+        "author": "R.J. Kaiser",
+        "score": 0.008064516129032258,
+        "rank": 4,
+        "contributing": [
+          {
+            "source": "content",
+            "rank": 2,
+            "score": 0.0,
+            "explanation": "Most similar to your liked 'Jane Doe' (cosine 0.9919); shared signals: title, author, publisher, decade (terms: doe, kaiser, jane, mira)"
+          }
+        ],
+        "explanation": "Fused by rrf (score 0.008065) from content rank 2. Most similar to your liked 'Jane Doe' (cosine 0.9919); shared signals: title, author, publisher, decade (terms: doe, kaiser, jane, mira)",
+        "fallback_level": null
+      },
+      {
+        "isbn": "0020165609",
+        "title": "Where You'll Find Me and Other Stories",
+        "author": "Ann Beattie",
+        "score": 0.007936507936507936,
+        "rank": 5,
+        "contributing": [
+          {
+            "source": "content",
+            "rank": 3,
+            "score": 0.0,
+            "explanation": "Most similar to your liked 'Where You'll Find Me: And Other Stories' (cosine 0.8753); shared signals: title, author (terms: beattie, ll, find, where)"
+          }
+        ],
+        "explanation": "Fused by rrf (score 0.007937) from content rank 3. Most similar to your liked 'Where You'll Find Me: And Other Stories' (cosine 0.8753); shared signals: title, author (terms: beattie, ll, find, where)",
+        "fallback_level": null
+      }
+    ],
+    "scenario": "S1_existing_user",
+    "strategy": "rrf",
+    "reason": null
+  },
+  "knowledge_agatha": {
+    "items": [
+      {
+        "isbn": "0002311216",
+        "title": "Passenger to Frankfurt: An extravaganza,",
+        "author": "Agatha Christie",
+        "publisher": "[Published for] the Crime Club [by] Collins",
+        "publication_year": 1970,
+        "preference_score": 0,
+        "matched_constraints": [
+          "author"
+        ],
+        "matched_preferences": []
+      },
+      {
+        "isbn": "0002315394",
+        "title": "Murder on the Orient express",
+        "author": "Agatha Christie",
+        "publisher": "Collins for the Crime Club",
+        "publication_year": 1974,
+        "preference_score": 0,
+        "matched_constraints": [
+          "author"
+        ],
+        "matched_preferences": []
+      },
+      {
+        "isbn": "0002316196",
+        "title": "Curtain: Poirot's last case",
+        "author": "Agatha Christie",
+        "publisher": "Collins",
+        "publication_year": 1975,
+        "preference_score": 0,
+        "matched_constraints": [
+          "author"
+        ],
+        "matched_preferences": []
+      },
+      {
+        "isbn": "0002317850",
+        "title": "Sleeping murder: Miss Marple's last case",
+        "author": "Agatha Christie",
+        "publisher": "Collins [for] the Crime Club",
+        "publication_year": 1976,
+        "preference_score": 0,
+        "matched_constraints": [
+          "author"
+        ],
+        "matched_preferences": []
+      },
+      {
+        "isbn": "0006157629",
+        "title": "4:50 From Paddington",
+        "author": "Agatha Christie",
+        "publisher": "HarperCollins Publishers",
+        "publication_year": 1992,
+        "preference_score": 0,
+        "matched_constraints": [
+          "author"
+        ],
+        "matched_preferences": []
+      }
+    ],
+    "reason": null
+  },
+  "knowledge_title_murder": {
+    "items": [
+      {
+        "isbn": "0002315394",
+        "title": "Murder on the Orient express",
+        "author": "Agatha Christie",
+        "publisher": "Collins for the Crime Club",
+        "publication_year": 1974,
+        "preference_score": 0,
+        "matched_constraints": [
+          "title phrase"
+        ],
+        "matched_preferences": []
+      },
+      {
+        "isbn": "0002317850",
+        "title": "Sleeping murder: Miss Marple's last case",
+        "author": "Agatha Christie",
+        "publisher": "Collins [for] the Crime Club",
+        "publication_year": 1976,
+        "preference_score": 0,
+        "matched_constraints": [
+          "title phrase"
+        ],
+        "matched_preferences": []
+      },
+      {
+        "isbn": "0002322951",
+        "title": "Murder in Good Measure",
+        "author": "Margaret Moore",
+        "publisher": "HarperCollins Publishers",
+        "publication_year": 1990,
+        "preference_score": 0,
+        "matched_constraints": [
+          "title phrase"
+        ],
+        "matched_preferences": []
+      },
+      {
+        "isbn": "0006161529",
+        "title": "Vintage Murder",
+        "author": "Ngaio Marsh",
+        "publisher": "Harpercollins Publisher",
+        "publication_year": null,
+        "preference_score": 0,
+        "matched_constraints": [
+          "title phrase"
+        ],
+        "matched_preferences": []
+      },
+      {
+        "isbn": "0006176267",
+        "title": "The Unorthodox Murder of Rabbi Moss",
+        "author": "Josef Telushkin",
+        "publisher": "HarperCollins Publishers",
+        "publication_year": 1988,
+        "preference_score": 0,
+        "matched_constraints": [
+          "title phrase"
+        ],
+        "matched_preferences": []
+      }
+    ],
+    "reason": null
+  },
+  "knowledge_impossible": {
+    "items": [],
+    "reason": "no_candidates"
+  },
+  "hybrid_s4_liked_books": {
+    "items": [
+      {
+        "isbn": "0020811853",
+        "title": "POSTCARDS",
+        "author": "E. Annie Proulx",
+        "score": 0.00546448087431694,
+        "rank": 1,
+        "contributing": [
+          {
+            "source": "collaborative",
+            "rank": 1,
+            "score": 4.0,
+            "explanation": "Predicted rating 4.00 from 1 similar training items (reader mean 4.50)"
+          }
+        ],
+        "explanation": "Fused by rrf (score 0.005464) from collaborative rank 1. Predicted rating 4.00 from 1 similar training items (reader mean 4.50)",
+        "fallback_level": null
+      },
+      {
+        "isbn": "0060506067",
+        "title": "Clara Callan : A Novel",
+        "author": "Richard B. Wright",
+        "score": 0.00546448087431694,
+        "rank": 2,
+        "contributing": [
+          {
+            "source": "content",
+            "rank": 1,
+            "score": 0.0,
+            "explanation": "Most similar to your liked 'Clara Callan' (cosine 0.6978); shared signals: title, author, decade (terms: callan, clara, wright, richard)"
+          }
+        ],
+        "explanation": "Fused by rrf (score 0.005464) from content rank 1. Most similar to your liked 'Clara Callan' (cosine 0.6978); shared signals: title, author, decade (terms: callan, clara, wright, richard)",
+        "fallback_level": null
+      },
+      {
+        "isbn": "0836213319",
+        "title": "Dilbert: A Book of Postcards",
+        "author": "Scott Adams",
+        "score": 0.00546448087431694,
+        "rank": 3,
+        "contributing": [
+          {
+            "source": "matrix_factorization",
+            "rank": 1,
+            "score": 6.417842819407449,
+            "explanation": "Matrix-factorization prediction 6.42 (global mean 7.63, rank-16 factors, profile of 2 supplied ratings)"
+          }
+        ],
+        "explanation": "Fused by rrf (score 0.005464) from matrix_factorization rank 1. Matrix-factorization prediction 6.42 (global mean 7.63, rank-16 factors, profile of 2 supplied ratings)",
+        "fallback_level": null
+      },
+      {
+        "isbn": "0060506075",
+        "title": "Clara Callan : A Novel",
+        "author": "Richard B. Wright",
+        "score": 0.005376344086021505,
+        "rank": 4,
+        "contributing": [
+          {
+            "source": "content",
+            "rank": 2,
+            "score": 0.0,
+            "explanation": "Most similar to your liked 'Clara Callan' (cosine 0.6860); shared signals: title, author, decade (terms: callan, clara, wright, richard)"
+          }
+        ],
+        "explanation": "Fused by rrf (score 0.005376) from content rank 2. Most similar to your liked 'Clara Callan' (cosine 0.6860); shared signals: title, author, decade (terms: callan, clara, wright, richard)",
+        "fallback_level": null
+      },
+      {
+        "isbn": "0743454529",
+        "title": "My Sister's Keeper : A Novel (Picoult, Jodi)",
+        "author": "Jodi Picoult",
+        "score": 0.005376344086021505,
+        "rank": 5,
+        "contributing": [
+          {
+            "source": "matrix_factorization",
+            "rank": 2,
+            "score": 6.413964731756341,
+            "explanation": "Matrix-factorization prediction 6.41 (global mean 7.63, rank-16 factors, profile of 2 supplied ratings)"
+          }
+        ],
+        "explanation": "Fused by rrf (score 0.005376) from matrix_factorization rank 2. Matrix-factorization prediction 6.41 (global mean 7.63, rank-16 factors, profile of 2 supplied ratings)",
+        "fallback_level": null
+      }
+    ],
+    "scenario": "S4_liked_books",
+    "strategy": "rrf",
+    "reason": null
+  }
+}

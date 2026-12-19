@@ -1,0 +1,118 @@
+{
+  "artifact_version": "1.0.0",
+  "generated_at": "2026-12-19T12:19:12Z",
+  "source_catalog_size": 271360,
+  "exported_catalog_rows": 18000,
+  "exported_agatha_books": 637,
+  "exported_demographic_cohorts": 251,
+  "exported_mf_users": 68091,
+  "exported_mf_items": 149836,
+  "exported_cf_items": 149836,
+  "exported_reader_profiles": 68091,
+  "exported_content_seeds": 264,
+  "total_model_sql_statements": 3039,
+  "total_catalog_sql_statements": 18000,
+  "total_estimated_d1_rows_written": 21039,
+  "sql_files": [
+    {
+      "name": "0002_seed_models_p1.sql",
+      "bytes": 1083076,
+      "sha256": "b7ebafdc166be831dbbc398fed813a838b36f656f44b97a9e2c64408d269e982"
+    },
+    {
+      "name": "0002_seed_models_p2.sql",
+      "bytes": 5993907,
+      "sha256": "cd9838d915e93dee60db2046f91215df7325810c5c8bbb1b51ed4a8ff2f3ea7e"
+    },
+    {
+      "name": "0002_seed_models_p3.sql",
+      "bytes": 6250250,
+      "sha256": "c06bed6717f2783269dfd4c94c07f13bacc0cdee197e1e74265ec5ec6ddfa8c6"
+    },
+    {
+      "name": "0002_seed_models_p4.sql",
+      "bytes": 6186023,
+      "sha256": "7d95bff024050abf3845e339a5cead4b87fe91d166b658fb1ababa72a4ed510b"
+    },
+    {
+      "name": "0002_seed_models_p5.sql",
+      "bytes": 6234988,
+      "sha256": "13f6b34c498e4bf0902854b155bc91c4332df38b104286689b57a690bd3c48c4"
+    },
+    {
+      "name": "0002_seed_models_p6.sql",
+      "bytes": 6327824,
+      "sha256": "351317c72bf1d4a1b4df9acb8f9a4c0f3c5938128a1997bc11eedbcfb6b87958"
+    },
+    {
+      "name": "0002_seed_models_p7.sql",
+      "bytes": 6430008,
+      "sha256": "30165a1ff4e1cb103bfe17ece12c767febcbf79b6af796f475b944b9c595b0e5"
+    },
+    {
+      "name": "0002_seed_models_p8.sql",
+      "bytes": 6269190,
+      "sha256": "7bbb7f0b26707c3efdd99ea2442fb60706b9ed4adaa0283922605c56d0afa2bf"
+    },
+    {
+      "name": "0002_seed_models_p9.sql",
+      "bytes": 6382683,
+      "sha256": "6e67c89dff309562e62fa0dca3502264186a300f18ad348e2c69fbafa58a7fcd"
+    },
+    {
+      "name": "0002_seed_models_p10.sql",
+      "bytes": 6105656,
+      "sha256": "4c121b1315d2edeee52dd4f99941d4667705a0a2deb579409c7e703a19028a32"
+    },
+    {
+      "name": "0002_seed_models_p11.sql",
+      "bytes": 775228,
+      "sha256": "747a484e8824f0c9fafd51b4d4c004347435697cc94b1140c7f36288df4d6fb4"
+    },
+    {
+      "name": "0003_seed_catalog_p1.sql",
+      "bytes": 780376,
+      "sha256": "883f20f570b7798872d1dfc68474b612e27e0f4ddef22ae79b3e6d42f8494a7b"
+    },
+    {
+      "name": "0003_seed_catalog_p2.sql",
+      "bytes": 786548,
+      "sha256": "97e2ec9bc7ae2a4cf7f49b21a7cb974aec16f766f4e0850724e8b63d03a4f6ab"
+    },
+    {
+      "name": "0003_seed_catalog_p3.sql",
+      "bytes": 801079,
+      "sha256": "efadc48bd68b657d6673aaf5c67eb729dcb52c6cc62a4eed9e169933ce678196"
+    },
+    {
+      "name": "0003_seed_catalog_p4.sql",
+      "bytes": 806907,
+      "sha256": "10c94be993328f9f2bb3426da38d741b94b4f21745af985823410ebd72560b11"
+    },
+    {
+      "name": "0003_seed_catalog_p5.sql",
+      "bytes": 811483,
+      "sha256": "3a26960c42cf687c4e180afc5f5c0eaefee5611c423068fc1e3f76de2bb5a083"
+    },
+    {
+      "name": "0003_seed_catalog_p6.sql",
+      "bytes": 831553,
+      "sha256": "9a29467678d96c7df82e27d9a23e45bea99ee029c6cb0abac36f04502c08ac65"
+    },
+    {
+      "name": "0003_seed_catalog_p7.sql",
+      "bytes": 816066,
+      "sha256": "9c9ddda9fdbf2d842afbe416f050c35398859025612d30f02669319934b7d81a"
+    },
+    {
+      "name": "0003_seed_catalog_p8.sql",
+      "bytes": 792335,
+      "sha256": "5511e4768a8d24db0ff242e24a81dbca323b9a17d94fad6aaf8c79cbc8322ab6"
+    },
+    {
+      "name": "0003_seed_catalog_p9.sql",
+      "bytes": 799204,
+      "sha256": "7358eca401a2088eae447c32a20f85626e4f47d234a0b5888a8950ebe11dccaf"
+    }
+  ]
+}

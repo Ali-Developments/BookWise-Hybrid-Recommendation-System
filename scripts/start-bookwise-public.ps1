@@ -7,6 +7,14 @@ $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location (Join-Path $root '..')
 New-Item -ItemType Directory -Force -Path reports/phase5 | Out-Null
 
+# docker-compose.yml declares fixed resource names. These overrides keep the
+# verified bookwise-phase4 container/network/volume names (and the existing
+# persistent account database) instead of creating a fresh bookwise-data volume.
+$env:BOOKWISE_BACKEND_CONTAINER = "${Project}-backend"
+$env:BOOKWISE_FRONTEND_CONTAINER = "${Project}-frontend"
+$env:BOOKWISE_NETWORK = "${Project}-network"
+$env:BOOKWISE_DATA_VOLUME = "${Project}-data"
+
 Write-Host 'Starting BookWise Docker stack...'
 docker compose -p $Project up -d
 if ($LASTEXITCODE -ne 0) { throw 'docker compose up failed' }
@@ -39,12 +47,15 @@ $proc.Id | Set-Content (Join-Path (Get-Location) 'reports/phase5/cloudflared.pid
 $url = $null
 for ($i=0; $i -lt 60; $i++) {
   Start-Sleep -Seconds 2
-  if (Test-Path $log) {
-    $m = Select-String -Path $log -Pattern 'https://[a-z0-9-]+\.trycloudflare\.com' -AllMatches | Select-Object -First 1
-    if ($m) { $url = $m.Matches[0].Value; break }
+  foreach ($path in @($log, $err)) {
+    if (Test-Path $path) {
+      $m = Select-String -Path $path -Pattern 'https://[a-z0-9-]+\.trycloudflare\.com' -AllMatches | Select-Object -First 1
+      if ($m) { $url = $m.Matches[0].Value; break }
+    }
   }
+  if ($url) { break }
 }
-if (-not $url) { Write-Warning 'Tunnel started but URL not detected yet. Check reports/phase5/cloudflared.log'; exit 0 }
+if (-not $url) { Write-Warning 'Tunnel started but URL not detected yet. Check reports/phase5/cloudflared.err.log'; exit 0 }
 
 $url | Set-Content (Join-Path (Get-Location) 'reports/phase5/public_url.txt') -Encoding ascii
 Write-Host ""

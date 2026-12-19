@@ -1,0 +1,27 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "bookwise-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-03-01",
+  "workers_dev": true,
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    }
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "bookwise-db",
+      "database_id": "181ba8b1-6c2d-4f19-8601-db9207eeb681"
+    }
+  ],
+  "vars": {
+    "BOOK_CORS_ORIGINS": "https://bookwise.alimostafaalimahmoud.workers.dev,https://bookwise.pages.dev,http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://127.0.0.1:4173",
+    "BOOK_PBKDF2_ITERATIONS": "50000"
+  }
+}
+

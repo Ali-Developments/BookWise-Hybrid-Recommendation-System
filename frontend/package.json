@@ -6,8 +6,9 @@
     "dev": "vite",
     "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview",
-    "test:e2e": "playwright test"
+    "preview": "npm run build && wrangler dev",
+    "test:e2e": "playwright test",
+    "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {
     "axios": "^1.13.2",
@@ -16,6 +17,7 @@
     "react-router-dom": "^7.9.4"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^1.72.1",
     "@playwright/test": "^1.57.0",
     "@tailwindcss/vite": "^4.1.17",
     "@types/node": "^24.0.0",
@@ -24,6 +26,7 @@
     "@vitejs/plugin-react": "^5.1.0",
     "tailwindcss": "^4.1.17",
     "typescript": "~5.9.3",
-    "vite": "^7.2.2"
+    "vite": "^7.2.2",
+    "wrangler": "^4.176.0"
   }
 }

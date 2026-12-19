@@ -51,3 +51,7 @@ modal_app.py
 reports/phase5a/
 BOOKWISE_PHASE_5A_MODAL_REPORT.md
 
+# Generated Cloudflare D1 SQL dumps and Wrangler local state
+cloudflare/sql/*.sql
+cloudflare/worker/.wrangler/
+
